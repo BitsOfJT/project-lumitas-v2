@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:," />
+  <script>
+    /* Reveal fail-safe: only opt into hide-then-animate when JS + IntersectionObserver
+       are confirmed. Otherwise .reveal content is visible by default (no-JS, print, captures). */
+    (function () {
+      try {
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('js-reveal');
+        }
+      } catch (e) { /* stay visible */ }
+    })();
+  </script>
+  <title>LUMITAS — Project Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #e6eaeb;
+      --bg-2: #d9e0e2;
+      --surface: rgba(244, 247, 247, .9);
+      --surface-strong: #f5f7f7;
+      --ink: #11191b;
+      --muted: #435458;
+      --hair: rgba(20, 43, 48, .19);
+      --cyan: #05798a;
+      --cyan-soft: rgba(0, 134, 153, .12);
+      --ember: #b44a24;
+      --ember-soft: rgba(180, 74, 36, .12);
+      --gold-soft: rgba(214, 173, 72, .13);
+      --mist-surface: #182125;
+      --mist-ink: #edf7f7;
+      --shadow: rgba(20, 36, 39, .16);
+      --hero-ink: #edf7f7;
+      --radius: 3px;
+      --ease: cubic-bezier(.22, .8, .28, 1);
+    }
+    ::selection { background: var(--cyan); color: #061012; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d0f;
+        --bg-2: #0c1417;
+        --surface: rgba(14, 23, 26, .84);
+        --surface-strong: #111b1e;
+        --ink: #e9f0ef;
+        --muted: #a8b9b9;
+        --hair: rgba(187, 226, 226, .16);
+        --cyan: #48d9e8;
+        --cyan-soft: rgba(72, 217, 232, .1);
+        --ember: #f07a43;
+        --ember-soft: rgba(240, 122, 67, .1);
+        --gold-soft: rgba(255, 211, 96, .1);
+        --mist-surface: #040809;
+        --mist-ink: #edf7f7;
+        --shadow: rgba(0, 0, 0, .42);
+        --hero-ink: #edf7f7;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        linear-gradient(90deg, transparent 0 49.95%, var(--hair) 50%, transparent 50.05%) center / min(1180px, 94vw) 100% no-repeat,
+        var(--bg);
+      color: var(--ink);
+      font-family: "Rajdhani", sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+
+    .hero {
+      min-height: min(860px, 100dvh);
+      display: grid;
+      align-items: end;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #071013 url("assets/media-generation-illumitar-keyart-clean-0-59385371-58a6-441e-9468-a628f9dff6fb.webp") center 42% / cover no-repeat;
+      color: var(--hero-ink);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(2,7,9,.9) 0%, rgba(2,7,9,.55) 42%, rgba(2,7,9,.08) 76%),
+        linear-gradient(0deg, #080d0f 0%, rgba(8,13,15,.7) 25%, transparent 58%);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      z-index: 0;
+      border: 1px solid rgba(228,248,248,.2);
+      pointer-events: none;
+    }
+    .hero-top {
+      position: absolute;
+      z-index: 2;
+      inset: 0 0 auto;
+      padding: 22px 0;
+    }
+    .hero-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .hero-nav a { text-decoration: none; opacity: .75; }
+    .hero-nav a:hover, .hero-nav a:focus-visible { color: #77f0f4; opacity: 1; }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      padding: clamp(120px, 22vh, 230px) 0 clamp(54px, 9vh, 96px);
+      max-width: 880px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 4px;
+      font-family: "Cinzel", serif;
+      font-size: clamp(3.6rem, 11vw, 8.4rem);
+      font-weight: 600;
+      line-height: .9;
+      letter-spacing: -.055em;
+      text-shadow: 0 8px 40px rgba(0,0,0,.58);
+    }
+    .tagline {
+      margin: 0 0 22px;
+      color: #7cecf2;
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.85rem);
+      letter-spacing: -.015em;
+    }
+    .pitch {
+      max-width: 730px;
+      margin: 0;
+      color: rgba(237,247,247,.86);
+      font-size: clamp(1rem, 1.8vw, 1.22rem);
+      line-height: 1.55;
+    }
+
+    section { padding: clamp(72px, 11vw, 138px) 0; }
+    .section-head { max-width: 720px; margin-bottom: 42px; }
+    .section-no {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 20px;
+      border: 1px solid var(--hair);
+      color: var(--cyan);
+      font-family: "Rajdhani", sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+    .early-tag {
+      display: inline-block;
+      margin: 0 0 20px 10px;
+      color: var(--ember);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      vertical-align: top;
+    }
+    h2 {
+      margin-bottom: 12px;
+      font-family: "Cinzel", serif;
+      font-size: clamp(2rem, 5vw, 4.3rem);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -.035em;
+    }
+    .section-head p { color: var(--muted); font-size: 1.08rem; max-width: 62ch; }
+
+    .world-grid {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      grid-template-rows: auto auto;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      box-shadow: 0 24px 70px var(--shadow);
+    }
+    .world-card { min-height: 240px; padding: clamp(26px, 4vw, 48px); position: relative; overflow: hidden; }
+    .world-card + .world-card { border-left: 1px solid var(--hair); }
+    .world-card:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hair); min-height: 205px; }
+    .world-card h3, .pillar h3, .crew-card h3 {
+      margin-bottom: 11px;
+      font-family: "Cinzel", serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .world-card p, .pillar p, .crew-card p { color: var(--muted); margin-bottom: 0; }
+    .world-card .sigil {
+      display: block;
+      margin-bottom: 30px;
+      color: var(--cyan);
+      font-family: "Cinzel", serif;
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+    .world-card.halo .orbit {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -55px;
+      top: -70px;
+      border: 1px solid var(--ember);
+      border-radius: 50%;
+      opacity: .35;
+      transform: rotate(-24deg) scaleY(.34);
+    }
+    .world-card.citizens {
+      background:
+        linear-gradient(125deg, var(--cyan-soft), transparent 42%),
+        linear-gradient(55deg, transparent 38%, var(--gold-soft) 58%, var(--ember-soft));
+    }
+    .world-card.citizens::after {
+      content: "";
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      right: 34px;
+      top: 30px;
+      border: 1px solid color-mix(in srgb, var(--cyan) 48%, transparent);
+      transform: rotate(45deg);
+      box-shadow: 18px -18px 0 -1px var(--gold-soft), -18px 18px 0 -1px var(--ember-soft);
+      opacity: .62;
+    }
+    .world-card.mist {
+      background:
+        radial-gradient(ellipse at 18% 110%, rgba(72,217,232,.13), transparent 42%),
+        linear-gradient(105deg, #040809, var(--mist-surface));
+      color: var(--mist-ink);
+    }
+    .world-card.mist p { color: rgba(237,247,247,.7); }
+    .world-card.mist .sigil { color: rgba(237,247,247,.62); }
+
+    .factions {
+      margin-top: 28px;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+    }
+    .concepts {
+      padding-top: 0;
+    }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--hair);
+      border: 1px solid var(--hair);
+      box-shadow: 0 24px 70px var(--shadow);
+    }
+    .concept {
+      min-width: 0;
+      margin: 0;
+      background: var(--surface-strong);
+    }
+    .concept-media {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: var(--mist-surface);
+    }
+    .concept img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .concept figcaption {
+      min-height: 190px;
+      padding: 28px;
+    }
+    .concept-code {
+      display: block;
+      margin-bottom: 25px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .concept.mist-concept .concept-code { color: var(--ember); }
+    .concept h3 {
+      margin-bottom: 10px;
+      font-family: "Cinzel", serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .concept p { margin: 0; color: var(--muted); }
+    .faction {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 30px;
+      padding: 26px 0;
+      align-items: start;
+    }
+    .faction + .faction { border-top: 1px solid var(--hair); }
+    .faction strong { font-family: "Cinzel", serif; font-weight: 600; }
+    .faction span { color: var(--muted); }
+
+    .pillars { background: var(--bg-2); }
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--hair);
+      border: 1px solid var(--hair);
+    }
+    .pillar {
+      min-height: 285px;
+      padding: clamp(26px, 4.6vw, 54px);
+      background: var(--surface-strong);
+      position: relative;
+    }
+    .pillar-num {
+      display: block;
+      margin-bottom: 48px;
+      color: var(--cyan);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+    .pillar:nth-child(2) .pillar-num,
+    .pillar:nth-child(4) .pillar-num { color: var(--ember); }
+    .honest-note {
+      display: block;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--hair);
+      color: var(--ember);
+      font-size: .88rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .crew-summary {
+      display: grid;
+      grid-template-columns: minmax(350px, .95fr) 1.05fr;
+      gap: 48px;
+      margin-bottom: 38px;
+      align-items: end;
+    }
+    .crew-count { min-width: 0; overflow-wrap: break-word; font-family: "Cinzel", serif; font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.05; }
+    .crew-count em { color: var(--cyan); font-style: normal; }
+    .crew-summary p { color: var(--muted); margin: 0; max-width: 56ch; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .filter {
+      border: 1px solid var(--hair);
+      border-radius: 99px;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .filter:hover, .filter:focus-visible { border-color: var(--cyan); color: var(--ink); }
+    .filter:active { transform: translateY(1px); }
+    .filter[aria-pressed="true"] { background: var(--cyan); border-color: var(--cyan); color: #061012; }
+    .crew-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .crew-card {
+      grid-column: span 4;
+      min-height: 250px;
+      padding: 26px;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      transition: opacity .25s ease, transform .25s ease, border-color .25s ease;
+    }
+    .crew-card.showrunner { grid-column: span 6; background: var(--cyan-soft); border-color: color-mix(in srgb, var(--cyan) 48%, transparent); }
+    .crew-card.engine { grid-column: span 6; }
+    .crew-card.dimmed { opacity: .22; transform: scale(.985); }
+    .role-code { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 42px; color: var(--cyan); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .phase-tag { color: var(--muted); }
+    .showrunner .phase-tag { color: var(--cyan); }
+
+    .roadmap { background: var(--bg-2); }
+    .timeline { position: relative; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: calc(25% - 1px);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--hair);
+    }
+    .phase {
+      display: grid;
+      grid-template-columns: 25% 1fr;
+      min-height: 190px;
+      border-top: 1px solid var(--hair);
+    }
+    .phase:last-child { border-bottom: 1px solid var(--hair); }
+    .phase-label { padding: 30px 30px 30px 0; }
+    .phase-label span { color: var(--cyan); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .78rem; }
+    .phase-label strong { display: block; margin-top: 8px; font-family: "Cinzel", serif; font-size: 1.15rem; }
+    .phase-body { padding: 30px 0 30px clamp(28px, 5vw, 66px); display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .phase-body p { margin: 0; color: var(--muted); }
+    .phase-body .crew-in { color: var(--ink); font-weight: 600; }
+    .milestone {
+      margin-top: 54px;
+      padding: 28px;
+      border: 1px solid var(--ember);
+      background: var(--ember-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .milestone span { color: var(--ember); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .milestone strong { font-family: "Cinzel", serif; font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 600; text-align: right; }
+
+    .board-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(171, 221, 224, .2);
+      background: rgba(6, 12, 14, .94);
+      color: #dfecec;
+      box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    }
+    .board-nav-inner {
+      min-height: 58px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .page-tab {
+      flex: 1 1 auto;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: rgba(223,236,236,.62);
+      padding: 18px 8px 15px;
+      cursor: pointer;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .page-tab:hover, .page-tab:focus-visible { color: #7cecf2; }
+    .page-tab[aria-pressed="true"] { color: #fff; border-bottom-color: #56dce6; }
+    .page-root[hidden] { display: none !important; }
+
+    .lore-page { min-height: 82vh; background: var(--bg); }
+    .lore-page > section:first-child { padding-top: clamp(54px, 8vw, 94px); }
+    .lore-hero {
+      display: grid;
+      grid-template-columns: minmax(300px, .78fr) 1.22fr;
+      gap: clamp(34px, 7vw, 92px);
+      align-items: center;
+    }
+    .lore-hero.reverse { grid-template-columns: 1.22fr minmax(300px, .78fr); }
+    .lore-hero.reverse .lore-art { order: 2; }
+    .lore-art {
+      min-height: 650px;
+      overflow: hidden;
+      border: 1px solid var(--hair);
+      background: var(--mist-surface);
+      box-shadow: 0 24px 70px var(--shadow);
+    }
+    .lore-art.landscape { min-height: 0; aspect-ratio: 3 / 2; grid-column: 1 / -1; }
+    .lore-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .lore-copy .concept-code, .collection-card .concept-code, .unit .concept-code, .illumous .concept-code { margin-bottom: 18px; }
+    .lore-copy h2 { max-width: 12ch; }
+    .lore-copy .lede { color: var(--muted); font-size: 1.16rem; max-width: 54ch; }
+    .doctrine {
+      margin: 32px 0 0;
+      padding: 24px 0;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 22px;
+    }
+    .doctrine strong { color: var(--cyan); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+    .doctrine p { margin: 0; color: var(--ink); }
+    .unit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 32px; background: var(--hair); border: 1px solid var(--hair); }
+    .unit { padding: 26px; background: var(--surface-strong); }
+    .unit h3 { margin-bottom: 8px; font-family: "Cinzel", serif; font-size: 1.25rem; }
+    .unit p { margin: 0; color: var(--muted); }
+
+    .collection-head { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 42px; }
+    .collection-head .section-head { margin: 0; }
+    .collection-note { max-width: 360px; margin: 0; color: var(--muted); }
+    .collection-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .collection-card { grid-column: span 4; border: 1px solid var(--hair); background: var(--surface-strong); }
+    .collection-card.wide { grid-column: span 6; }
+    .collection-media { aspect-ratio: 3 / 4; overflow: hidden; background: var(--mist-surface); }
+    .collection-card.wide .collection-media { aspect-ratio: 4 / 5; }
+    .collection-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .collection-copy { padding: 26px; }
+    .collection-copy h3 { margin-bottom: 8px; font-family: "Cinzel", serif; font-size: 1.35rem; font-weight: 600; }
+    .collection-copy p { margin: 0; color: var(--muted); }
+    .statline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+    .statline span { padding: 5px 8px; border: 1px solid var(--hair); color: var(--cyan); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .faction-page .collection-card { background: var(--surface); }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid var(--hair);
+      background: var(--hair);
+      box-shadow: 0 24px 70px var(--shadow);
+    }
+    .role-card {
+      min-width: 0;
+      min-height: 420px;
+      padding: clamp(28px, 4vw, 48px);
+      border: 0;
+      background: var(--surface-strong);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .role-card:hover, .role-card:focus-visible {
+      background: color-mix(in srgb, var(--surface-strong) 84%, var(--cyan-soft));
+      outline: 2px solid var(--cyan);
+      outline-offset: -2px;
+    }
+    .role-index {
+      display: block;
+      min-height: 78px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .role-card:nth-child(2) .role-index { color: var(--ember); }
+    .role-card h3, .role-detail-head h2, .power-set-card h3 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+    }
+    .role-card h3 { margin-bottom: 14px; font-size: clamp(1.55rem, 3vw, 2.15rem); }
+    .role-card p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .role-detail-view { max-width: 980px; margin-inline: auto; }
+    .back-button {
+      margin-bottom: 34px;
+      padding: 9px 13px;
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .back-button:hover, .back-button:focus-visible { border-color: var(--cyan); color: var(--cyan); outline: none; }
+    .role-detail-head { max-width: 760px; margin-bottom: 42px; }
+    .role-detail-head h2 { margin-bottom: 14px; font-size: clamp(2.8rem, 7vw, 5.8rem); }
+    .role-detail-head p { color: var(--muted); font-size: 1.08rem; }
+    .power-set-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      border: 1px solid var(--hair);
+      background: var(--hair);
+    }
+    .power-set-card {
+      min-height: 260px;
+      padding: 0;
+      border: 0;
+      background: var(--surface-strong);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background .2s ease;
+    }
+    .power-set-card:hover, .power-set-card:focus-visible {
+      background: color-mix(in srgb, var(--surface-strong) 84%, var(--cyan-soft));
+      outline: 2px solid var(--cyan);
+      outline-offset: -2px;
+    }
+    .power-set-thumb {
+      aspect-ratio: 16 / 9;
+      margin: 0;
+      overflow: hidden;
+      background: var(--mist-surface);
+    }
+    .power-set-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: transform .35s ease;
+    }
+    .power-set-card:hover .power-set-thumb img,
+    .power-set-card:focus-visible .power-set-thumb img { transform: scale(1.018); }
+    .power-set-card-body { padding: 26px 30px 30px; }
+    .power-set-card h3 { margin-bottom: 10px; font-size: 1.35rem; }
+    .power-set-card p { margin: 0; color: var(--muted); }
+    .power-kit-modal[hidden] { display: none; }
+    .power-kit-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(2, 7, 9, .86);
+      overflow-y: auto;
+    }
+    .power-kit-shell {
+      width: min(980px, 100%);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      border: 1px solid color-mix(in srgb, var(--cyan) 42%, var(--hair));
+      background: var(--surface-strong);
+      color: var(--ink);
+      box-shadow: 0 30px 100px rgba(0, 0, 0, .5);
+      overscroll-behavior: contain;
+    }
+    .power-kit-body { padding: clamp(30px, 6vw, 70px); }
+    .power-kit-body h2 { margin-bottom: 24px; font-size: clamp(2.5rem, 7vw, 5.2rem); }
+    .power-kit-art {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      max-height: min(72vh, 760px);
+      margin: 0 0 28px;
+      overflow: hidden;
+      background: var(--mist-surface);
+    }
+    .power-kit-art img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: min(72vh, 760px);
+      object-fit: contain;
+    }
+    .kit-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding-right: 8px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .kit-cta::after { content: "→"; font-size: 1rem; transition: transform .2s ease; }
+
+    .kit-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px;
+      border-bottom: 1px solid var(--hair);
+      background: color-mix(in srgb, var(--surface-strong) 94%, transparent);
+    }
+    .kit-close {
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .kit-close:hover, .kit-close:focus-visible { border-color: var(--cyan); color: var(--cyan); outline: none; }
+    .kit-role {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .kit-fantasy { color: var(--muted); font-size: 1.1rem; max-width: 60ch; }
+    .kit-fantasy strong { color: var(--ink); }
+    .kit-section { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--hair); }
+    .kit-section h3 {
+      margin-bottom: 18px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .weapon-list, .power-list { margin: 0; padding: 0; list-style: none; }
+    .weapon-list li { padding: 15px 0; border-top: 1px solid var(--hair); }
+    .weapon-list li:first-child { border-top: 0; padding-top: 0; }
+    .weapon-list strong, .power-copy strong { color: var(--ink); }
+    .weapon-list span, .power-copy span { color: var(--muted); }
+    .power-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hair); border: 1px solid var(--hair); }
+    .power-list li { min-width: 0; padding: 20px; background: var(--surface-strong); }
+    .power-tag {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 7px;
+      border: 1px solid color-mix(in srgb, var(--cyan) 42%, var(--hair));
+      color: var(--cyan);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .power-tag.ultimate { border-color: color-mix(in srgb, var(--ember) 52%, var(--hair)); color: var(--ember); }
+    .power-copy strong { display: block; margin-bottom: 5px; font-family: "Cinzel", serif; font-size: 1rem; }
+    .power-copy span { display: block; line-height: 1.42; }
+    body.modal-open { overflow: hidden; }
+    .illumous {
+      margin: 42px 0 0;
+      padding: clamp(28px, 5vw, 52px);
+      border: 1px solid color-mix(in srgb, var(--cyan) 46%, transparent);
+      background: linear-gradient(120deg, var(--cyan-soft), var(--gold-soft));
+    }
+    .illumous h3 { margin-bottom: 10px; font-family: "Cinzel", serif; font-size: clamp(1.55rem, 3vw, 2.25rem); }
+    .illumous p { margin: 0; max-width: 70ch; color: var(--muted); }
+    .bestiary-page { background: #070b0d; color: #edf7f7; }
+    .bestiary-page .section-head p, .bestiary-page .collection-copy p, .bestiary-page .collection-note { color: rgba(237,247,247,.68); }
+    .bestiary-page .collection-card { background: #10181b; border-color: rgba(237,247,247,.14); }
+    .bestiary-page .collection-grid { gap: 1px; background: rgba(237,247,247,.14); border: 1px solid rgba(237,247,247,.14); }
+    .bestiary-page .collection-card { border: 0; }
+    .bestiary-page .concept-code { color: #f07a43; }
+    .threat { color: #f07a43 !important; border-color: rgba(240,122,67,.35) !important; }
+
+    .art-direction {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 28px;
+      margin-top: 28px;
+      padding: 26px 0;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+    }
+    .art-direction strong {
+      color: var(--cyan);
+      font-size: .76rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .art-direction p { margin: 0; color: var(--ink); font-size: 1.06rem; }
+    .art-direction em { font-family: "Cinzel", serif; font-style: normal; font-weight: 600; }
+
+    .style-lab-page { background: #070b0d; color: #edf7f7; }
+    .style-lab-page .section-head p { color: rgba(237,247,247,.68); }
+    .style-key {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      margin-bottom: 1px;
+      background: rgba(237,247,247,.15);
+      border: 1px solid rgba(237,247,247,.15);
+    }
+    .style-key article {
+      min-width: 0;
+      padding: 18px 16px;
+      background: #10181b;
+    }
+    .style-key strong {
+      display: block;
+      margin-bottom: 5px;
+      font-family: "Cinzel", serif;
+      font-size: .82rem;
+      line-height: 1.2;
+    }
+    .style-key span { display: block; color: rgba(237,247,247,.58); font-size: .72rem; line-height: 1.3; }
+    .style-key .official { background: #102327; }
+    .style-key .official strong { color: #7cecf2; }
+    .comparison-row { margin-top: 34px; }
+    .comparison-row h3 {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.15rem, 2vw, 1.5rem);
+      font-weight: 600;
+    }
+    .comparison-row h3 span {
+      color: rgba(237,247,247,.42);
+      font-family: "Rajdhani", sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: rgba(237,247,247,.15);
+      border: 1px solid rgba(237,247,247,.15);
+    }
+    .style-cell { min-width: 0; margin: 0; background: #10181b; }
+    .style-cell:first-child { background: #102327; }
+    .style-cell img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+    .comparison-row.world .style-cell img { aspect-ratio: 3 / 2; }
+    .style-cell figcaption {
+      display: none;
+      padding: 10px 12px;
+      color: rgba(237,247,247,.72);
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    footer { padding: 34px 0 52px; border-top: 1px solid var(--hair); color: var(--muted); }
+    footer p { margin: 0; }
+
+    .reveal { transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    html.js-reveal .reveal { opacity: 0; transform: translateY(18px); }
+    html.js-reveal .reveal.visible { opacity: 1; transform: none; }
+    .reveal.no-anim { opacity: 1 !important; transform: none !important; transition: none; }
+    @media print { .reveal { opacity: 1 !important; transform: none !important; } }
+
+    /* ——— Polish layer ——— */
+    .hero-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px;
+    }
+    .hero-meta span {
+      padding: 7px 11px; border: 1px solid rgba(237,247,247,.28);
+      background: rgba(2,7,9,.38); backdrop-filter: blur(6px);
+      color: rgba(237,247,247,.92); font-size: .72rem; font-weight: 700;
+      letter-spacing: .11em; text-transform: uppercase; line-height: 1.2;
+    }
+    .hero-meta span b { color: #7cecf2; font-weight: 700; }
+    .hero-scroll {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 30px;
+      color: rgba(237,247,247,.62); font-size: .72rem; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+    }
+    .hero-scroll::after {
+      content: "↓"; color: #7cecf2; font-size: 1rem; line-height: 1;
+      animation: hero-nudge 2.4s var(--ease) infinite;
+    }
+    @keyframes hero-nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    .board-nav { backdrop-filter: blur(10px); transition: box-shadow .25s ease; }
+    .board-nav.is-scrolled { box-shadow: 0 10px 34px rgba(0,0,0,.38); }
+    .page-tab { position: relative; transition: color .2s ease, border-color .2s ease; }
+    .concept img, .collection-media img, .lore-art img {
+      transition: transform .6s var(--ease), filter .6s var(--ease);
+    }
+    .concept:hover img, .collection-card:hover .collection-media img, .lore-art:hover img {
+      transform: scale(1.025);
+    }
+    .world-card, .pillar, .crew-card, .collection-card {
+      transition: border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease, opacity .25s ease;
+    }
+    .crew-card:hover { border-color: color-mix(in srgb, var(--cyan) 55%, var(--hair)); transform: translateY(-2px); }
+    .pillar:hover { background: color-mix(in srgb, var(--surface-strong) 88%, var(--cyan-soft)); }
+    .collection-card:hover { border-color: color-mix(in srgb, var(--cyan) 45%, var(--hair)); }
+    .filter-status { margin: 0 0 18px; color: var(--muted); font-size: .92rem; }
+    .filter-status strong { color: var(--ink); }
+    .phase { transition: background .25s ease; }
+    .phase:hover { background: color-mix(in srgb, var(--surface-strong) 45%, transparent); }
+    .phase-label { position: relative; }
+    .role-triangle {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      margin-top: 12px; padding: 18px 20px; border: 1px solid var(--hair);
+      background: var(--surface);
+    }
+    .role-triangle strong { color: var(--cyan); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; }
+    .role-triangle span { color: var(--muted); }
+    .role-triangle b { color: var(--ink); font-family: "Cinzel", serif; font-weight: 600; }
+    .role-triangle i { color: var(--ember); font-style: normal; font-weight: 700; }
+    .style-cell { position: relative; }
+    .style-cell figcaption {
+      display: block !important; position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 22px 12px 10px !important;
+      background: linear-gradient(0deg, rgba(2,7,9,.82), transparent);
+      color: rgba(237,247,247,.92) !important; pointer-events: none;
+    }
+    .back-top {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      width: 46px; height: 46px; display: grid; place-items: center;
+      border: 1px solid rgba(124,236,242,.45); border-radius: 50%;
+      background: rgba(6,12,14,.92); color: #7cecf2; cursor: pointer;
+      font-size: 1.05rem; line-height: 1; opacity: .92;
+      transition: opacity .25s ease, border-color .2s ease, background .2s ease;
+      box-shadow: 0 12px 32px rgba(0,0,0,.35);
+    }
+    .back-top.show { opacity: 1; border-color: #7cecf2; }
+    .hero-eyebrow {
+      display: block; margin-bottom: 14px; color: #7cecf2;
+      font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+    }
+    .hero-eyebrow span { color: rgba(237,247,247,.55); letter-spacing: .14em; }
+    .back-top:hover, .back-top:focus-visible { border-color: #7cecf2; color: #fff; }
+    footer .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; }
+    footer .foot-note { font-size: .92rem; }
+    img { -webkit-user-drag: none; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 1180px); }
+      .board-nav { position: sticky; }
+      .board-nav-inner {
+        display: flex; flex-wrap: wrap; overflow-x: visible;
+        padding: 0;
+      }
+      .page-tab { flex: 1 1 auto; min-height: 46px; padding: 12px 5px 10px; border-bottom-width: 2px; font-size: .59rem; letter-spacing: .04em; white-space: nowrap; }
+      .hero-meta span { font-size: .66rem; }
+      .back-top { right: 14px; bottom: 14px; }
+      .style-cell figcaption { position: absolute; }
+      .hero { min-height: 800px; background-position: 61% center; }
+      .hero::before { background: linear-gradient(0deg, #080d0f 0%, rgba(8,13,15,.74) 48%, rgba(4,8,10,.16) 100%); }
+      .hero::after { inset: 8px; }
+      .hero-copy { padding-bottom: 48px; }
+      h1 { font-size: clamp(3rem, 13vw, 4.6rem); letter-spacing: -.065em; }
+      .pitch { font-size: 1rem; }
+      section { padding: 76px 0; }
+      .world-grid, .concept-grid, .pillar-grid, .crew-summary, .phase, .phase-body { grid-template-columns: 1fr; }
+      .world-card + .world-card, .world-card:nth-child(3) { border-left: 0; border-top: 1px solid var(--hair); }
+      .concept-media { aspect-ratio: 4 / 5; }
+      .concept figcaption { min-height: 0; }
+      .world-card:nth-child(3) { grid-column: auto; }
+      .faction { grid-template-columns: 1fr; gap: 8px; }
+      .pillar { min-height: 240px; }
+      .pillar-num { margin-bottom: 34px; }
+      .crew-summary { gap: 18px; align-items: start; }
+      .crew-card, .crew-card.showrunner, .crew-card.engine { grid-column: 1 / -1; min-height: 0; }
+      .timeline::before { display: none; }
+      .phase { gap: 0; }
+      .phase-label { padding-bottom: 12px; }
+      .phase-body { padding: 0 0 30px; gap: 10px; }
+      .milestone { align-items: flex-start; flex-direction: column; }
+      .milestone strong { text-align: left; }
+      .lore-hero, .lore-hero.reverse { grid-template-columns: 1fr; gap: 28px; }
+      .lore-hero.reverse .lore-art { order: 0; }
+      .lore-art { min-height: 0; aspect-ratio: 4 / 5; }
+      .lore-art.landscape { aspect-ratio: 4 / 3; }
+      .doctrine { grid-template-columns: 1fr; gap: 8px; }
+      .unit-grid { grid-template-columns: 1fr; }
+      .collection-head { display: block; }
+      .collection-note { margin-top: 18px; }
+      .collection-card, .collection-card.wide { grid-column: 1 / -1; }
+      .collection-card.wide .collection-media { aspect-ratio: 4 / 5; }
+      .role-grid, .power-set-grid { grid-template-columns: 1fr; }
+      .role-card { min-height: 0; padding: 28px 24px; }
+      .role-index { min-height: 48px; }
+      .power-set-card { min-height: 0; padding: 0; }
+      .power-set-card-body { padding: 22px; }
+      .power-set-thumb { aspect-ratio: 3 / 2; }
+      .power-kit-modal { place-items: stretch; padding: 0; }
+      .power-kit-shell { width: 100%; max-height: 100dvh; min-height: 100dvh; border: 0; }
+      .power-kit-body { padding: 34px 22px 56px; }
+      .kit-toolbar { padding: 10px 14px; }
+      .kit-section { margin-top: 36px; }
+      .power-list { grid-template-columns: 1fr; }
+      .art-direction { grid-template-columns: 1fr; gap: 8px; }
+      .style-key { grid-template-columns: 1fr; }
+      .style-key article { padding: 16px; }
+      .comparison-grid { grid-template-columns: 1fr 1fr; }
+      .style-cell figcaption { display: block; }
+    }
+    @media (max-width: 430px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+      .reveal, html.js-reveal .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="board-nav" aria-label="Project board pages">
+    <div class="board-nav-inner wrap">
+      <button class="page-tab" type="button" data-page="overview" aria-pressed="true">Overview</button>
+      <button class="page-tab" type="button" data-page="covenant" aria-pressed="false">Covenant of the Spark</button>
+      <button class="page-tab" type="button" data-page="thorn" aria-pressed="false">Thorn Pact</button>
+      <button class="page-tab" type="button" data-page="drifters" aria-pressed="false">Free Drifters</button>
+      <button class="page-tab" type="button" data-page="citizens" aria-pressed="false">Citizens</button>
+      <button class="page-tab" type="button" data-page="bestiary" aria-pressed="false">Bestiary</button>
+      <button class="page-tab" type="button" data-page="style-lab" aria-pressed="false">Style Lab</button>
+      <button class="page-tab" type="button" data-page="overview" data-target="crew" aria-pressed="false">Crew</button>
+      <button class="page-tab" type="button" data-page="overview" data-target="roadmap" aria-pressed="false">Roadmap</button>
+    </div>
+  </nav>
+
+  <header class="hero page-root" data-page-root="overview" id="top">
+    <div class="hero-copy wrap">
+      <span class="hero-eyebrow">Lumitas <span>· the realm of</span></span>
+      <h1>ILLUMITAR</h1>
+      <p class="tagline">A realm of living light.</p>
+      <p class="pitch">A sci-fi action RPG set across a shattered ring-world where prismatic citizens hold back enemies born from sentient mist. Explore the wreckage, wield technology and Illumous in real-time combat, and gather at the Anchor before every descent.</p>
+      <div class="hero-meta" aria-label="Project at a glance">
+        <span><b>3</b> factions</span>
+        <span><b>3</b> roles · <b>12</b> power sets</span>
+        <span><b>4</b> design pillars</span>
+        <span><b>6</b> bots · <b>1</b> showrunner</span>
+      </div>
+      <a class="hero-scroll" href="#world">Enter the realm</a>
+    </div>
+  </header>
+
+  <main class="page-root" data-page-root="overview">
+    <section id="world">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="section-no">01</span>
+          <h2>Welcome to Illumitar</h2>
+          <p>A broken realm where living light takes form — and a hungry dark moves through the ruins like mist.</p>
+        </div>
+        <div class="world-grid reveal">
+          <article class="world-card halo">
+            <span class="sigil" aria-hidden="true">◯</span>
+            <span class="orbit" aria-hidden="true"></span>
+            <h3>Illumitar</h3>
+            <p>A shattered ring-realm around a dying star. Its derelict stations, broken shipyards, and dead transit lines still refract traces of the world’s vanished brilliance.</p>
+          </article>
+          <article class="world-card citizens">
+            <span class="sigil" aria-hidden="true">◇</span>
+            <h3>The citizens</h3>
+            <p>Beings of living light whose bodies shift like a turning kaleidoscope — luminous geometry, changing color, and memory made visible.</p>
+          </article>
+          <article class="world-card mist">
+            <span class="sigil" aria-hidden="true">✣</span>
+            <h3>The dark between</h3>
+            <p>Misty entities that gather shape only when they strike. They swallow color, distort familiar silhouettes, and leave entire sectors dim and silent.</p>
+          </article>
+        </div>
+        <div class="factions reveal" aria-label="Factions">
+          <div class="faction"><strong>The Covenant of the Spark</strong><span>Keepers of Illumitar’s ancient light-engines, sworn to rekindle sectors consumed by the mist.</span></div>
+          <div class="faction"><strong>The Thorn Pact</strong><span>Prismatic mystics who believe the dark is not an invader, but Illumitar’s missing shadow.</span></div>
+          <div class="faction"><strong>The Free Drifters</strong><span>Scavengers, mercenaries, and explorers who cross the boundary between light and mist. That’s you.</span></div>
+        </div>
+        <aside class="art-direction reveal">
+          <strong>Art direction</strong>
+          <p><em>Prismatic Noir</em> — painterly, dark and atmospheric, with cinematic rim light setting prismatic radiance against smoky dark.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="concepts" id="concepts">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="section-no">02</span><span class="early-tag">Early concept</span>
+          <h2>Character lineup</h2>
+          <p>The three silhouettes that define Illumitar’s central conflict: mortal grit, living light, and the dark that wants to consume it.</p>
+        </div>
+        <div class="concept-grid reveal">
+          <figure class="concept">
+            <div class="concept-media"><img loading="lazy" decoding="async" src="assets/character-drifter.webp" alt="The Drifter in scavenged dark armor fused with vivid prismatic crystals, holding a light-refracting blade"></div>
+            <figcaption>
+              <span class="concept-code">Player character</span>
+              <h3>The Drifter</h3>
+              <p>Scavenged tech armor fused with prismatic crystal, a blade that refracts raw light. That’s you.</p>
+            </figcaption>
+          </figure>
+          <figure class="concept mist-concept">
+            <div class="concept-media"><img loading="lazy" decoding="async" src="assets/character-mist.webp" alt="A towering enemy formed almost entirely from curling black and gray mist, with faint ember eyes"></div>
+            <figcaption>
+              <span class="concept-code">Enemy form</span>
+              <h3>The Mist</h3>
+              <p>Barely a shape at all. Living fog with ember eyes, and it hates the light.</p>
+            </figcaption>
+          </figure>
+          <figure class="concept">
+            <div class="concept-media"><img loading="lazy" decoding="async" src="assets/character-citizen.webp" alt="A serene citizen of Illumitar formed from luminous, kaleidoscopic crystal and ribbons of colored light"></div>
+            <figcaption>
+              <span class="concept-code">Realm citizen</span>
+              <h3>The Citizen</h3>
+              <p>A kaleidoscope being of living crystal. Serene, luminous, everything the Mist is not.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="pillars" id="pillars">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="section-no">03</span>
+          <h2>The four pillars</h2>
+          <p>Every build decision serves one of these. If a feature serves none, it does not ship.</p>
+        </div>
+        <div class="pillar-grid reveal">
+          <article class="pillar">
+            <span class="pillar-num">PILLAR 01</span>
+            <h3>Real-time combat</h3>
+            <p>Action combat — dodge rolls, light/heavy attacks, Illumous abilities, class-based kits. Skill over stats.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">PILLAR 02</span>
+            <h3>Exploration</h3>
+            <p>Handcrafted zones across Illumitar plus shifting mist sectors where color, geometry, and gravity collapse. Hidden relics reward the curious.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">PILLAR 03</span>
+            <h3>Quests</h3>
+            <p>A main story to uncover what broke Illumitar’s ring — and why the mist knows the citizens’ memories — plus three faction questlines and rotating contracts.</p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">PILLAR 04</span>
+            <h3>The Anchor</h3>
+            <p>The social hub — a radiant station cantina and market where drifters and Illumitar’s citizens gather between dives. Party board, contracts, trading, leaderboards, message wall.</p>
+            <small class="honest-note">Phase 1 is async: see other drifters, boards, and rankings. A live shared instance needs dedicated servers and belongs in a later phase.</small>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="crew">
+      <div class="wrap">
+        <div class="crew-summary reveal">
+          <div class="crew-count"><em>6</em> bots.<br>1 showrunner.</div>
+          <p>A small specialist studio, not a swarm. Each bot owns a discipline; Hal guards the vision and integrates the work.</p>
+        </div>
+        <div class="filters reveal" aria-label="Filter crew by phase">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All crew</button>
+          <button class="filter" type="button" data-filter="0" aria-pressed="false">Phase 0</button>
+          <button class="filter" type="button" data-filter="1" aria-pressed="false">Phase 1</button>
+          <button class="filter" type="button" data-filter="2" aria-pressed="false">Phase 2</button>
+          <button class="filter" type="button" data-filter="3" aria-pressed="false">Phase 3</button>
+        </div>
+        <p class="filter-status" id="crew-filter-status" aria-live="polite">Showing <strong>all 7</strong> — the full crew, every phase.</p>
+        <div class="crew-grid reveal">
+          <article class="crew-card showrunner" data-joins="0">
+            <div class="role-code"><span>SHOWRUNNER</span><span class="phase-tag">JOINS PHASE 0</span></div>
+            <h3>Hal</h3>
+            <p>Vision, canon consistency, integration, final builds, playtests. Every bot answers to the canon I keep.</p>
+          </article>
+          <article class="crew-card" data-joins="0">
+            <div class="role-code"><span>BOT 01</span><span class="phase-tag">JOINS PHASE 0</span></div>
+            <h3>Lorekeeper</h3>
+            <p>The world bible — history, factions, religions, and the rules of Illumous. Writes all quests and dialogue.</p>
+          </article>
+          <article class="crew-card" data-joins="0">
+            <div class="role-code"><span>BOT 02</span><span class="phase-tag">JOINS PHASE 0</span></div>
+            <h3>Systems Smith</h3>
+            <p>Combat design, classes, progression curves, loot tables, enemy AI, economy balance. The math of fun.</p>
+          </article>
+          <article class="crew-card" data-joins="0">
+            <div class="role-code"><span>BOT 03</span><span class="phase-tag">JOINS PHASE 0</span></div>
+            <h3>Artificer</h3>
+            <p>Art direction, character and enemy sprites, tilesets, UI style. Keeps every pixel on-model.</p>
+          </article>
+          <article class="crew-card engine" data-joins="1">
+            <div class="role-code"><span>BOT 04</span><span class="phase-tag">JOINS PHASE 1</span></div>
+            <h3>Engine Wright</h3>
+            <p>The code — game engine, combat feel, save systems, hub features, performance.</p>
+          </article>
+          <article class="crew-card" data-joins="1">
+            <div class="role-code"><span>BOT 05</span><span class="phase-tag">JOINS PHASE 1</span></div>
+            <h3>Worldbuilder</h3>
+            <p>Zones, maps, dungeon layouts, exploration content, secrets placement.</p>
+          </article>
+          <article class="crew-card" data-joins="2">
+            <div class="role-code"><span>BOT 06</span><span class="phase-tag">JOINS PHASE 2</span></div>
+            <h3>Soundweaver</h3>
+            <p>Music and SFX. Smallest role, biggest atmosphere payoff.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="roadmap" id="roadmap">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="section-no">05</span>
+          <h2>Build the proof first</h2>
+          <p>No sprawling content production until one combat loop, one luminous zone, and one descent into the mist feel worth repeating.</p>
+        </div>
+        <div class="timeline reveal">
+          <article class="phase">
+            <div class="phase-label"><span>Phase 0</span><strong>Pre-production</strong></div>
+            <div class="phase-body"><p class="crew-in">Lorekeeper · Systems Smith · Artificer</p><p>World bible, combat design doc, art style guide. Nothing playable yet — everything on paper.</p></div>
+          </article>
+          <article class="phase">
+            <div class="phase-label"><span>Phase 1</span><strong>Vertical slice</strong></div>
+            <div class="phase-body"><p class="crew-in">+ Engine Wright · Worldbuilder</p><p>One prismatic district, real-time combat playable, one mist dungeon. The “is this fun?” test.</p></div>
+          </article>
+          <article class="phase">
+            <div class="phase-label"><span>Phase 2</span><strong>Content</strong></div>
+            <div class="phase-body"><p class="crew-in">Full crew</p><p>Faction questlines, more zones, Soundweaver scores it all.</p></div>
+          </article>
+          <article class="phase">
+            <div class="phase-label"><span>Phase 3</span><strong>The Anchor + polish</strong></div>
+            <div class="phase-body"><p class="crew-in">Full crew</p><p>Hub goes live asynchronously, then the balance pass, playtest, and launch.</p></div>
+          </article>
+        </div>
+        <div class="milestone reveal"><span>First milestone</span><strong>The world bible</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="page-root lore-page faction-page" data-page-root="covenant" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="lore-hero">
+          <figure class="lore-art"><img loading="lazy" decoding="async" data-src="assets/faction-covenant.webp" alt="A Covenant of the Spark tech-priest in black robes with brass machinery and a caged ember relic"></figure>
+          <div class="lore-copy">
+            <span class="concept-code">Faction concept</span>
+            <h2>Covenant of the Spark</h2>
+            <p class="lede">Tech-priests who worship the machine-spirit and seal reality’s wounds with brass, doctrine, and ember-circuits.</p>
+            <div class="doctrine"><strong>Doctrine</strong><p>Every crack is a mechanical failure. Every sealed breach is liturgy. Methodical and dogmatic, the Covenant would rather rebuild the old order than risk what might replace it.</p></div>
+            <div class="unit-grid">
+              <article class="unit"><span class="concept-code">Concept · Vanguard</span><h3>Sealwardens</h3><p>Armored breach crews who anchor brass seals while the Mist claws at reality.</p></article>
+              <article class="unit"><span class="concept-code">Concept · Support</span><h3>Ember Acolytes</h3><p>Keepers of portable spark-reliquaries that power wards, weapons, and failing machines.</p></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page-root lore-page faction-page" data-page-root="thorn" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="lore-hero reverse">
+          <figure class="lore-art"><img loading="lazy" decoding="async" data-src="assets/faction-thorn.webp" alt="A Thorn Pact mystic transforming into prismatic crystal while thorned vines coil around them"></figure>
+          <div class="lore-copy">
+            <span class="concept-code">Faction concept</span>
+            <h2>Thorn Pact</h2>
+            <p class="lede">Illumous mystics caught mid-transformation, convinced the power leaking through the cracks is evolution—not corruption.</p>
+            <div class="doctrine"><strong>Doctrine</strong><p>The fracture is a doorway. The body is unfinished. Wild and prophetic, the Pact welcomes each crystalline change as proof that Illumitar is becoming something new.</p></div>
+            <div class="unit-grid">
+              <article class="unit"><span class="concept-code">Concept · Channeler</span><h3>Thorncallers</h3><p>Battle-mystics who pull prismatic growth through steel, stone, and flesh.</p></article>
+              <article class="unit"><span class="concept-code">Concept · Oracle</span><h3>Bloom-heralds</h3><p>Transformed seers whose crystal blooms refract visions of possible futures.</p></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page-root lore-page faction-page" data-page-root="drifters" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="drifter-view" data-drifter-view="roles">
+          <div class="collection-head">
+            <div class="section-head">
+              <span class="concept-code">Combat roles</span>
+              <h2>Free Drifters</h2>
+              <p>Every power set in the game is DPS-capable by default, and each power set also carries exactly one support role: Tank, Healer, or Conduit.</p>
+            </div>
+            <p class="collection-note">Healers restore the team's health bars. Conduits restore the team's Radiance — the crystallized-light energy bar that fuels powers — plus buffs, debuffs, and crowd control.</p>
+          </div>
+          <figure class="lore-art landscape"><img loading="lazy" decoding="async" data-src="assets/faction-drifters.webp" alt="A crew of Free Drifters in patched expedition gear carrying crystal-powered weapons with a scout drone overhead"></figure>
+          <div class="role-grid" style="margin-top: 12px">
+            <button class="role-card" type="button" data-role-open="tank">
+              <span class="role-index">01 · DPS + Tank</span><h3>Tank</h3>
+              <p>The wall that walks. Tanks plant themselves between the mist and everyone else — every tank power set draws the enemy's fury and survives what no one else can, each in its own way: raised barriers, self-mending fire, mirrored reflection, or living crystal armor. Every tank set is also fully DPS-capable.</p>
+              <span class="kit-cta">Explore 4 power sets</span>
+            </button>
+            <button class="role-card" type="button" data-role-open="healer">
+              <span class="role-index">02 · DPS + Healer</span><h3>Healer</h3>
+              <p>The keepers of the last light. Healers mend the party's health bars — stitching wounds, cleansing corruption, warding off blows before they land — each through a different tradition of the Illumous. Every healer set is also fully DPS-capable.</p>
+              <span class="kit-cta">Explore 4 power sets</span>
+            </button>
+            <button class="role-card" type="button" data-role-open="conduit">
+              <span class="role-index">03 · DPS + Conduit</span><h3>Conduit</h3>
+              <p>The party's second heartbeat. Every Drifter burns Radiance — the crystallized light that fuels their powers — and the mist drinks it dry. Conduits keep the light flowing: they restore their team's Radiance so powers never run dry, sharpen allies with crystal buffs, wither enemies with withering debuffs, and lock the mist down in chains of light. The Healer mends the body's health bars; the Conduit feeds the soul's Radiance — no Healer can out-heal a team that can't cast.</p>
+              <span class="kit-cta">Explore 4 power sets</span>
+            </button>
+          </div>
+          <div class="role-triangle" aria-label="Role counter triangle">
+            <strong>Counter triangle</strong>
+            <span><b>Tank</b> <i>›</i> Conduit <i>›</i> Healer <i>›</i> Tank</span>
+            <span>· DPS is neutral — every set fights, the triangle only governs the support match-up.</span>
+          </div>
+          <aside class="illumous">
+            <span class="concept-code">Power system concept</span>
+            <h3>Illumous</h3>
+            <p>The light-magic power system all Drifters draw on: living radiance focused through crystal and technology. It restores, shields, restrains, and destroys—the direct opposite of the Mist’s consuming dark.</p>
+          </aside>
+        </div>
+
+        <div class="drifter-view role-detail-view" data-drifter-view="role" hidden>
+          <button class="back-button" type="button" data-role-back>← Back to roles</button>
+          <div class="role-detail-head">
+            <span class="concept-code" id="role-detail-code">DPS + Tank</span>
+            <h2 id="role-detail-title">Tank</h2>
+            <p id="role-detail-description"></p>
+          </div>
+          <div class="power-set-grid" id="power-set-grid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="power-kit-modal" id="power-kit-modal" role="dialog" aria-modal="true" aria-labelledby="power-kit-title" hidden>
+    <div class="power-kit-shell">
+      <div class="kit-toolbar"><button class="kit-close" type="button" data-power-kit-close>← Back to power sets</button></div>
+      <div class="power-kit-body">
+        <span class="kit-role" id="power-kit-role"></span>
+        <h2 id="power-kit-title"></h2>
+        <figure class="power-kit-art"><img id="power-kit-image" loading="lazy" decoding="async" src="assets/lumitas-powerset-bulwark.webp" alt="Prismatic Ink character concept for the Bulwark power set"></figure>
+        <p class="kit-fantasy" id="power-kit-fantasy"></p>
+        <section class="kit-section" aria-labelledby="power-kit-weapons-heading"><h3 id="power-kit-weapons-heading">Weapons</h3><ul class="weapon-list" id="power-kit-weapons"></ul></section>
+        <section class="kit-section" aria-labelledby="power-kit-powers-heading"><h3 id="power-kit-powers-heading">Powers</h3><ul class="power-list" id="power-kit-powers"></ul></section>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="page-root lore-page" data-page-root="citizens" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="collection-head">
+          <div class="section-head">
+            <span class="concept-code">Species concepts</span>
+            <h2>Citizens of Illumitar</h2>
+            <p>The realm’s native people: beings of pure prismatic light whose forms turn like living kaleidoscopes.</p>
+          </div>
+          <p class="collection-note">Their shapes reflect age, duty, and memory—not flesh. Emotion travels across their facets as color.</p>
+        </div>
+        <div class="collection-grid">
+          <article class="collection-card">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/citizen-warden.webp" alt="A tall Citizen Warden made of prismatic crystal with massive crystalline shoulders"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Guardian</span><h3>Warden</h3><p>A tall guardian built around massive crystal shoulders and an unbroken inner light.</p></div>
+          </article>
+          <article class="collection-card">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/citizen-chorus.webp" alt="An ancient Citizen Chorus elder formed from delicate crystal filigree and rainbow light"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Elder</span><h3>Chorus</h3><p>An ancient elder of delicate crystal filigree who speaks in layered, resonant voices.</p></div>
+          </article>
+          <article class="collection-card">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/citizen-wisp.webp" alt="A playful young Citizen Wisp with bright eyes and a trail of rainbow sparks"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Youngling</span><h3>Wisp</h3><p>A playful youngling who skips through the ruins on a trail of rainbow sparks.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page-root lore-page bestiary-page" data-page-root="bestiary" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="collection-head">
+          <div class="section-head">
+            <span class="concept-code">Threat archive</span>
+            <h2>Bestiary</h2>
+            <p>Dark entities condensed from sentient mist, ordered from the first shadow in the corridor to the terror behind it all.</p>
+          </div>
+          <p class="collection-note">The Mist steals silhouettes before it steals light. Every larger form carries more intention.</p>
+        </div>
+        <div class="collection-grid">
+          <article class="collection-card wide">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/character-mist.webp" alt="The base Mist archetype, a smoky dark figure with faint ember eyes barely holding a humanoid shape"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Threat I</span><h3>The Mist</h3><div class="statline"><span class="threat">Base archetype</span></div><p>A hostile fog that gathers a body only long enough to strike.</p></div>
+          </article>
+          <article class="collection-card wide">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/enemy-gloomfiend.webp" alt="A skittering Gloomfiend composed of black smoke with ember-like eyes and hooked claws"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Threat II</span><h3>Gloomfiend</h3><div class="statline"><span class="threat">Lesser hunter</span></div><p>A skittering smoke-creature that hunts in packs through dim sectors.</p></div>
+          </article>
+          <article class="collection-card wide">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/enemy-murkmaw.webp" alt="A huge Murkmaw mist beast with a gaping shadow mouth and ember-red eyes"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Threat III</span><h3>Murkmaw</h3><div class="statline"><span class="threat">Mist beast</span></div><p>A charging brute whose gaping shadow-maw swallows light before flesh.</p></div>
+          </article>
+          <article class="collection-card wide">
+            <div class="collection-media"><img loading="lazy" decoding="async" data-src="assets/enemy-eclipsed-sovereign.webp" alt="The Eclipsed Sovereign, a colossal living darkness crowned in shadow tendrils around a crystal core whose light has been swallowed by darkness"></div>
+            <div class="collection-copy"><span class="concept-code">Concept · Final Boss</span><h3>The Eclipsed Sovereign</h3><div class="statline"><span class="threat">Apex entity</span></div><p>Colossal living darkness crowned in shadow tendrils. His crystal core was once light, now swallowed by darkness—he carries no light.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page-root lore-page style-lab-page" data-page-root="style-lab" role="main" hidden>
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <span class="concept-code">Art direction comparison</span>
+          <h2>Style Lab</h2>
+          <p>Six anchors from the same world, rendered through five distinct visual languages. Prismatic Noir remains the official launch direction; the Style Lab now tests Prismatic Ink as a new candidate against the other four styles.</p>
+        </div>
+
+        <div class="style-key" aria-label="Compared art styles">
+          <article><strong>Prismatic Ink</strong><span>manga ink linework with anime cel-shaded color blocks</span></article>
+          <article><strong>Cel-Shaded Anime</strong><span>Bold clean outlines, flat dynamic colors, dramatic key-visual lighting</span></article>
+          <article><strong>Stylized 3D</strong><span>Sculpted cinematic rendering with an Arcane-like dimensional finish</span></article>
+          <article><strong>Dark Ink Manga</strong><span>Black-and-white brush inking, with prismatic light as the sole color accent</span></article>
+          <article><strong>Pixel Art</strong><span>16-bit retro JRPG forms, palettes, and atmosphere</span></article>
+        </div>
+
+        <article class="comparison-row">
+          <h3>The Drifter <span>Hero</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-hero.webp" alt="The Drifter rendered in Prismatic Ink, with manga linework and anime cel-shaded color blocks"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-hero-anime-0-1bdc6e51-14e6-4a2e-9716-9062a47d1dde.webp" alt="The Drifter hero rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-hero-3d-0-fdde61f8-e800-4e07-96ba-26f49b9b7ff7.webp" alt="The Drifter hero rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-hero-ink-0-568389ad-f531-47c5-98ab-57303e63a3ab.webp" alt="The Drifter hero rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-hero-pixel-0-06a46c9c-6409-4f03-b6b6-59b0d47d88e0.webp" alt="The Drifter hero rendered as 16-bit pixel art"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="comparison-row">
+          <h3>The Eclipsed Sovereign <span>Boss</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-enemy-boss-v2.webp" alt="The Eclipsed Sovereign rendered in Prismatic Ink as living darkness around a crystal core whose light has been swallowed"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-boss-anime-0-1a9148f4-175f-4418-990e-e4637955856c.webp" alt="The Eclipsed Sovereign rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-boss-3d-0-e46a3eeb-c20a-4b19-bce7-436ad593b2f4.webp" alt="The Eclipsed Sovereign rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-boss-ink-0-1424eb07-c754-4cfa-b278-ad8f3031a392.webp" alt="The Eclipsed Sovereign rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-boss-pixel-0-1c749b95-9894-4cd1-bb61-2642e65e3eaa.webp" alt="The Eclipsed Sovereign rendered as a 16-bit final boss"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="comparison-row world">
+          <h3>The Realm of Illumitar <span>World</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-world.webp" alt="The Realm of Illumitar rendered in Prismatic Ink, with manga linework and anime cel-shaded color blocks"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-world-anime-0-c2ad9375-ac5f-45e2-9eee-c763917b35d4.webp" alt="The Realm of Illumitar rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-world-3d-0-74bb8f2e-ffca-41b5-bad1-cf4236977384.webp" alt="The Realm of Illumitar rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-world-ink-0-9e4d37c2-eb94-41f7-9e8e-b3fbb6e97c2e.webp" alt="The Realm of Illumitar rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-world-pixel-0-58e599d7-d0bc-4963-be68-4942eea3af54.webp" alt="The Realm of Illumitar rendered as 16-bit pixel art"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="comparison-row">
+          <h3>Bulwark <span>Tank</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-drifter-tank.webp" alt="The Bulwark rendered in Prismatic Ink, with manga linework and anime cel-shaded color blocks"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-drifter-tank-anime-0-54b9a600-af15-4b51-acb3-d5da8dd0a293.webp" alt="The Bulwark tank rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-drifter-tank-3d-0-0c5cfcf1-67d6-474b-a498-cb9f1022e140.webp" alt="The Bulwark tank rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-drifter-tank-ink-0-34959628-0dcb-4aba-b917-5514d1f36d7b.webp" alt="The Bulwark tank rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-drifter-tank-pixel-0-dcf23612-7106-4daf-b0b4-ba51a99e2191.webp" alt="The Bulwark tank rendered as 16-bit pixel art"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="comparison-row">
+          <h3>Warden <span>Citizen</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-citizen-warden.webp" alt="The Warden rendered in Prismatic Ink, with manga linework and anime cel-shaded color blocks"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-citizen-warden-anime-0-37e9da94-b682-46cb-9d8a-7999a0bee3fd.webp" alt="The Citizen Warden rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-citizen-warden-3d-0-05519ec5-3556-4db0-b084-0032907aa2e1.webp" alt="The Citizen Warden rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-citizen-warden-ink-0-7a515cce-942f-4362-8b59-ee054bcfc673.webp" alt="The Citizen Warden rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-citizen-warden-pixel-0-dd9707ea-5b42-47a3-b2a7-265f1b3283b1.webp" alt="The Citizen Warden rendered as 16-bit pixel art"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="comparison-row">
+          <h3>Murkmaw <span>Enemy</span></h3>
+          <div class="comparison-grid">
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/lumitas-inkcel-enemy-murkmaw.webp" alt="The Murkmaw rendered in Prismatic Ink, with manga linework and anime cel-shaded color blocks"><figcaption>Prismatic Ink</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-murkmaw-anime-0-fb36bef8-09df-4198-b8eb-2baf7e3a17bb.webp" alt="The Murkmaw enemy rendered in a cel-shaded anime style"><figcaption>Cel-Shaded Anime</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-murkmaw-3d-0-86ceef93-0dc4-46b7-ad30-67cdf1fee12e.webp" alt="The Murkmaw enemy rendered in a stylized sculpted 3D style"><figcaption>Stylized 3D</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-murkmaw-ink-0-951c0fd7-b83f-4857-8a31-d69ad65b365e.webp" alt="The Murkmaw enemy rendered in black-and-white ink manga with prismatic color accents"><figcaption>Dark Ink Manga</figcaption></figure>
+            <figure class="style-cell"><img loading="lazy" decoding="async" data-src="assets/media-generation-illumitar-enemy-murkmaw-pixel-0-725cee0b-05b3-4bec-bb03-3d390a851ec5.webp" alt="The Murkmaw enemy rendered as 16-bit pixel art"><figcaption>Pixel Art</figcaption></figure>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap"><p>LUMITAS — Project Board</p><p class="foot-note">Illumitar · Prismatic Noir · One combat loop, one luminous zone, one descent — proven first.</p></div>
+  </footer>
+
+  <button class="back-top" type="button" id="back-top" aria-label="Back to top" title="Back to top">↑</button>
+
+  <script>
+    (function () {
+      var roleData = {
+        tank: {
+          name: "Tank",
+          code: "DPS + Tank",
+          description: "The wall that walks. Tanks plant themselves between the mist and everyone else — every tank power set draws the enemy's fury and survives what no one else can, each in its own way: raised barriers, self-mending fire, mirrored reflection, or living crystal armor. Every tank set is also fully DPS-capable.",
+          sets: [
+            {
+              name: "Bulwark",
+              fantasy: "The wall that walks. Bulwarks plant themselves between the mist and everyone else, raising prismatic barriers that the dark cannot cross.",
+              weapons: [
+                ["Prism-Edge Maul", "the signature crystal maul; every swing throws off a flash of hard light that steadies allies and rattles the mist."],
+                ["Anchorwall Shield", "a tower shield of solid prism-plate; sets down into a dome that holds the line."],
+                ["Keystone Bulwark", "a heavy pavise stamped with the ring's sigil; braced behind it, nothing gets through."],
+                ["Gleambringer", "a short crystal blade for the rare moments a Bulwark needs to answer a taunt with steel."]
+              ],
+              powers: [
+                ["Basic", "Line in the Light", "Slams the maul down, sending a shockwave of light along the ground that knocks lesser mist-spawn back and grabs their attention."],
+                ["Defensive", "Prismatic Bastion", "Raises a curved wall of hard light around an ally; attacks shatter against it while the Bulwark holds position."],
+                ["Defensive", "Hold the Anchor", "Roots the Bulwark in place, shrugging off crowd control and drawing enemy strikes toward the shield instead of the party."],
+                ["Control", "Gleaming Reprisal", "Chains of light lash out to every enemy that struck the Bulwark's barrier, dragging the nearest ones back in."],
+                ["Utility", "Dawnbreak", "A pulse of clean light that burns off mist corruption on allies and clears obscuring darkness from the battlefield."],
+                ["Ultimate", "Sanctum Gate", "Tears open a rift of pure Illumous and steps through it, dragging every enemy in the zone with them — the Bulwark alone, the mist surrounded."]
+              ]
+            },
+            {
+              name: "Solar Ward",
+              fantasy: "The furnace that fights back. Solar Wards drink the battlefield's light into their own bodies and burn it — mending their wounds as fast as the mist opens them.",
+              weapons: [
+                ["Dawnbrand & Aegis", "a crystal longsword and round prism shield; every block drinks light into the blade, every strike spends it."],
+                ["Cinderglass Hammer", "a hammer of solidified sunrise; impacts vent stored light as searing flares."],
+                ["Kindled Plate", "armor forged around a banked core of dawn; the hotter the fight, the brighter it burns."]
+              ],
+              powers: [
+                ["Basic", "Drink the Dawn", "Draws light from the air into the body, knitting wounds shut as fast as they open."],
+                ["Defensive", "Flarevent", "Vents stored radiance in a searing pulse that scorches nearby mist-spawn and steadies the Solar Ward's stance."],
+                ["Defensive", "Banked Core", "Locks the body's furnace shut; damage feeds the core instead of the blood, and the next vent burns hotter."],
+                ["Control", "Emberwarden", "Taunts the mist with a blinding flare; enemies turn toward the brightest thing on the field and can't look away."],
+                ["Utility", "Sundrenched", "Overflows with stored light, mending nearby allies with every step and burning corruption off their armor."],
+                ["Ultimate", "First Light", "Detonates the entire stored dawn at once — a white-hot sunrise that mends the Solar Ward whole and leaves the mist blinded and burning."]
+              ]
+            },
+            {
+              name: "Prism Mirror",
+              fantasy: "The wall that hits back. Prism Mirrors don't just stop the dark — they catch every blow in living crystal and hand it back with interest.",
+              weapons: [
+                ["Mirrorfall Shield", "a flawless plane of silvered crystal; whatever strikes it, strikes back."],
+                ["Backlash Blade", "a short sword edged with one-way crystal; it drinks the blow on the flat and bites with the edge."],
+                ["Glaring Aegis", "paired arm-shields polished to a mirror sheen; worn, they make the tank a walking hall of mirrors."]
+              ],
+              powers: [
+                ["Basic", "Catch and Return", "Raises a mirror facet at the moment of impact, reflecting a share of the strike straight back into the attacker."],
+                ["Control", "Focusing Lens", "Bends the battlefield's light through the tank's plating, drawing every enemy's eye — and every enemy's swing — onto them."],
+                ["Defensive", "Hall of Mirrors", "Splinters the tank into a dozen shimmering reflections; enemies strike the wrong one, and every miss makes the real one harder to see."],
+                ["Utility", "Ricochet Edge", "Angles a shield so an enemy's projectile skips off it and into another enemy."],
+                ["Control", "Shatterglass", "Cracks the mirror-field on purpose; flying crystal splinters dazzle and slow everything nearby."],
+                ["Ultimate", "Perfect Reflection", "For one long heartbeat the Prism Mirror is untouchable — and every blow that lands on them is returned to its sender, doubled."]
+              ]
+            },
+            {
+              name: "Seism",
+              fantasy: "The mountain that moves. Seisms pull crystal straight up out of the wreckage, wearing the battlefield itself as armor.",
+              weapons: [
+                ["Terracrest Maul", "a maul of raw ring-bedrock veined with light; each swing drags up a wave of crystal behind it."],
+                ["Bedrock Rampart", "a shield hewn from a single slab of ring-foundation; it has never been in a hurry, and it has never moved."],
+                ["Quakefist Gauntlets", "gauntlets of compressed stone-crystal; punches drive crystal spikes up through the ground."]
+              ],
+              powers: [
+                ["Basic", "Crystal Skin", "Draws mineral light up through the feet, sheathing the body in jagged crystal plating that hardens with every hit."],
+                ["Defensive", "Root of the Ring", "Drives crystal anchors into the ground; the Seism cannot be moved, knocked, or turned — and the earth pushes back at whatever tries."],
+                ["Control", "Shardripple", "Stomps a wave of crystal spikes across the ground, tripping and staggering everything in its path."],
+                ["Defensive", "Fossilize", "Goes perfectly still and half-stone; blows chip the crystal and never reach the flesh."],
+                ["Utility", "Aftershock", "Every impact the armor absorbs is stored as tremor-force, then released as a rattling shockwave that steadies allies and loosens the mist's grip."],
+                ["Ultimate", "The Ring Remembers", "Calls the whole battlefield up at once — walls of crystal erupt in a ring around the party, a fortress with the Seism at its center."]
+              ]
+            }
+          ]
+        },
+        healer: {
+          name: "Healer",
+          code: "DPS + Healer",
+          description: "The keepers of the last light. Healers mend the party's health bars — stitching wounds, cleansing corruption, warding off blows before they land — each through a different tradition of the Illumous. Every healer set is also fully DPS-capable.",
+          sets: [
+            {
+              name: "Mender",
+              fantasy: "The keeper of the last light. Menders carry the flame that refuses to go out, stitching wounded Drifters back together and burning mist corruption out of the living.",
+              weapons: [
+                ["Lantern-Staff of the Last Watch", "the signature lantern-staff; its flame knits flesh and purges corruption wherever its light falls."],
+                ["Emberbranch Wand", "a slim crystal wand that drips sparks of healing light exactly where they're needed."],
+                ["Choirbell Mace", "a mace with a resonating crystal head; each strike rings a tone that washes allies in restorative light."],
+                ["Dawnthread Needles", "paired surgical needles of bright crystal for delicate work the staff is too blunt for."]
+              ],
+              powers: [
+                ["Basic", "Stitch the Light", "Threads a line of luminous fiber across a wound, sealing it and steadying the ally mid-fight."],
+                ["Utility", "Beacon of the Watch", "Plants the lantern-staff, turning it into a stationary beacon that steadily mends everyone in its glow."],
+                ["Utility", "Unweave Corruption", "Burns mist corruption out of an ally — cleansing poisons, curses, and the slow creeping dark."],
+                ["Defensive", "Ward of the Ring", "Wraps an ally in a thin shell of ring-light that absorbs the next few hits while they reposition."],
+                ["Defensive", "Shared Burden", "Takes an ally's wounds into themselves, splitting incoming damage across their own luminous frame."],
+                ["Ultimate", "The Long Dawn", "The lantern flares like a sunrise; every fallen ally within reach rises back up, corruption-scoured and battle-ready."]
+              ]
+            },
+            {
+              name: "Dawn Chorus",
+              fantasy: "The song that holds the line. Dawn Choruses don't mend with hands — they mend with voices, and the light sings back.",
+              weapons: [
+                ["Choirvault Lute", "a crystal-stringed instrument; every chord it strikes rings light into wounded flesh."],
+                ["Resonant Bells", "a bandolier of small tuned crystals; thrown, they chime and burst into healing resonance."],
+                ["Hymnal of the First Morning", "a book of the ring's oldest songs; reading aloud weaves a slow, unstoppable mend across the whole party."]
+              ],
+              powers: [
+                ["Basic", "Opening Hymn", "A simple three-note phrase that closes wounds and steadies breathing wherever it's heard."],
+                ["Utility", "Crescendo", "Raises the song's pitch; healing floods faster the longer the chorus holds without breaking."],
+                ["Defensive", "Counterpoint", "Sings against the mist's dissonance, unwinding curses and corruption caught in the melody."],
+                ["Defensive", "Aria of Shelter", "A sustained low note that hardens the air around allies into a humming wall of sound and light."],
+                ["Control", "Requiem for the Dark", "Turns the song on the mist itself; the wrong notes for the wrong ears — enemies falter, clutching at the sound."],
+                ["Ultimate", "The First Morning", "The full hymn, the one the ring sang when it was whole; every ally rises renewed, and the darkness itself goes silent to listen."]
+              ]
+            },
+            {
+              name: "Lifestream",
+              fantasy: "The river that never runs dry. Lifestreams don't heal one wound at a time — they pour light through the party like water, and it goes where it's needed.",
+              weapons: [
+                ["Currentstaff", "a staff of hollow crystal; light flows through it like water through a reed, directed by the tilt of a wrist."],
+                ["Tributary Wands", "paired slender wands that split one stream of light into many, reaching every ally at once."],
+                ["Font of Tides", "a floating crystal vessel that follows the Lifestream, overflowing with healing light they shape mid-air."]
+              ],
+              powers: [
+                ["Basic", "Find the Wound", "Releases a seeking ribbon of light that flows to the most wounded ally and pools there."],
+                ["Utility", "Irrigate", "Opens channels of light between allies; healing flows along the lines, strongest where the need is deepest."],
+                ["Defensive", "Floodplain", "Floods the ground around the party with ankle-deep light; standing in it mends, and the mist recoils from the shallows."],
+                ["Control", "Eddy", "Curls the stream into a whirlpool around an enemy, dragging it off balance and slowing its strikes to a crawl."],
+                ["Defensive", "Backwash", "Reverses the current for a heartbeat; recent wounds on an ally close as if the blows were never struck."],
+                ["Ultimate", "The River Unbroken", "Becomes the source itself — a torrent of living light that pours through every ally at once, mending all, cleansing all, and drowning the mist in brightness."]
+              ]
+            },
+            {
+              name: "Wardkeeper",
+              fantasy: "The healer who never lets it happen. Wardkeepers don't stitch wounds — they make sure the wounds never open, layering tomorrow's shields over today's party.",
+              weapons: [
+                ["Aegisloom", "a loom-frame of crystal strung with light-threads; Wardkeepers weave shields out of the air itself."],
+                ["Bulwark Chalice", "a cup that fills with liquid light; poured over an ally, it hardens into a second skin."],
+                ["Keystone Chimes", "hanging crystals that ring when a ward is struck, and each ring tightens the next ward woven."]
+              ],
+              powers: [
+                ["Basic", "Ward in Advance", "Lays a thin pane of hard light over an ally before the blow lands; the best healing is the kind you never need."],
+                ["Defensive", "Interlock", "Links every active ward together; a blow against one is spread thin across them all."],
+                ["Utility", "Reinforce", "Thickens and refreshes every ward on the field, layering new crystal over cracked."],
+                ["Control", "Preempt", "Reads an enemy's strike before it's thrown and drops a ward exactly where it lands — the mist hits light and nothing else."],
+                ["Defensive", "Ward of Return", "A ward that doesn't just block — it stores the blocked blow and releases it as healing light to whoever was shielded."],
+                ["Ultimate", "The Unbroken Line", "Every ally on the field is wrapped in a flawless shell of ring-crystal; for one long moment, nothing gets through, and the party stands untouched in the middle of the storm."]
+              ]
+            }
+          ]
+        },
+        conduit: {
+          name: "Conduit",
+          code: "DPS + Conduit",
+          description: "The party's second heartbeat. Every Drifter burns Radiance — the crystallized light that fuels their powers — and the mist drinks it dry. Conduits keep the light flowing: they restore their team's Radiance so powers never run dry, sharpen allies with crystal buffs, wither enemies with withering debuffs, and lock the mist down in chains of light. The Healer mends the body's health bars; the Conduit feeds the soul's Radiance — no Healer can out-heal a team that can't cast.",
+          sets: [
+            {
+              name: "Shackler",
+              fantasy: "The jailer of the mist. Shacklers don't kill the dark — they pin it down, bind it, and hold it screaming in chains of light until the party is ready to end it. And every chain is a wire: what the mist loses, the party gains.",
+              weapons: [
+                ["Chaincaster Gauntlets", "the signature gauntlets; fling conjured light-chains that bite into mist-flesh, refuse to let go, and conduct stolen Radiance back to allies."],
+                ["Manacle Flails", "weighted chain-heads of solid crystal that wrap limbs and anchor enemies where they stand."],
+                ["Snareweave Bolas", "thrown nets of knotted light that burst open mid-flight, tangling everything they touch."],
+                ["Tethercord", "a thin, almost invisible line of Illumous for threading between enemies, linking their fates together."]
+              ],
+              powers: [
+                ["Basic", "Bind the Dark", "Hurls a light-chain that roots an enemy in place; the bound mist leaks Radiance, and the chain drinks it straight to the party."],
+                ["Control", "Anchorchain Volley", "Fans a spread of chains across a group, slowing everything they touch to a crawl."],
+                ["Energize", "Spill the Light", "Detonates every active chain at once; the stored Radiance showers down over the party like rain."],
+                ["Control", "Strangling Dawn", "Tightens every chain at once, silencing enemy abilities and crushing their power back down into the dark."],
+                ["Utility", "Gleamforged", "Wraps allies' weapons in light-chain; their strikes burn brighter and their powers ignite faster."],
+                ["Ultimate", "Chains of the Broken Ring", "Summons the ring's own shattered links from the wreckage — colossal spectral chains that pin every enemy on the field while flooding the party with Radiance."]
+              ]
+            },
+            {
+              name: "Stasis",
+              fantasy: "The thief of time. Stasis keepers don't fight the mist — they simply refuse to let it move, freezing moments inside prisms of stopped light. And time, it turns out, is full of light — they steal it back, one frozen second at a time.",
+              weapons: [
+                ["Chronoprism", "a faceted crystal hourglass; turned, it pours slow-light over the field."],
+                ["Stillglass Manacles", "cuffs of frozen light; snapped shut on empty air, they hold whatever's inside perfectly still."],
+                ["Moment's Edge", "a blade of arrested time; its cuts don't wound — they pause, leaving enemies stuck mid-scream."]
+              ],
+              powers: [
+                ["Basic", "Hold the Moment", "Pins a single enemy inside a prism of slow light; it struggles in honey-thick time."],
+                ["Control", "Stasis Field", "Raises a dome where time crawls; enemies inside move like they're wading through glass."],
+                ["Energize", "Frozen Tithe", "Breaks open a frozen moment and pours the Radiance trapped inside it straight into the party's reserves."],
+                ["Utility", "Quickened Dawn", "Spends the banked moments on allies: they strike faster, move quicker, and their light burns hotter."],
+                ["Control", "Fractured Second", "Shatters a frozen moment into glittering shards; when it reforms, the enemies inside have lost their place — and their footing."],
+                ["Ultimate", "Eternal Noon", "Stops the sun itself; every enemy on the field is locked in a single perfect instant of light, helpless, while the party drinks deep and moves through the frozen world with Radiance overflowing."]
+              ]
+            },
+            {
+              name: "Shardstorm",
+              fantasy: "The weather you don't outrun. Shardstorms call the broken ring down on the mist — a howling gale of crystal that lifts enemies off their feet and keeps them there. The storm also gathers what the mist tore loose: every scattered spark of Radiance, rained back onto the party.",
+              weapons: [
+                ["Galeharness", "a back-mounted crystal array that catches the wind and throws it back as a shard-laden gale."],
+                ["Stormcaller Fans", "paired war-fans of thin crystal; one sweep raises a gust, three raise a hurricane."],
+                ["Keelbreaker", "a heavy harpoon of jagged crystal; thrown into the storm's heart, it drags the whole gale wherever it lands."]
+              ],
+              powers: [
+                ["Basic", "First Gust", "A sharp burst of shard-wind that knocks an enemy sideways and ruins its footing."],
+                ["Control", "Updraft", "A column of screaming crystal air that lifts enemies off the ground and holds them spinning."],
+                ["Energize", "Gather the Sparks", "The storm sweeps the field for Radiance the mist has torn loose and rains it back down onto the party."],
+                ["Utility", "Eye of Calm", "A pocket of still air around the party; sheltered inside, their powers burn brighter and their Radiance recovers faster."],
+                ["Control", "Debris Field", "Seeds the ground with loose crystal; the next gust turns the floor to shrapnel, cutting the mist and dulling its strikes."],
+                ["Ultimate", "The Ring Comes Down", "The storm goes vertical — a towering cyclone of ring-wreckage that hurls every enemy skyward and holds them there, then breaks open into a downpour of Radiance over the party."]
+              ]
+            },
+            {
+              name: "Swarmcaller",
+              fantasy: "The conductor of the living light. Swarmcallers don't fight the mist alone — they call down broods of living light, glimmering pet-swarms given shape from crystallized Illumous. The swarm is the army, the herd, the weather.",
+              weapons: [
+                ["Hive-Lantern", "a great lantern of honeycombed crystal; its cells birth the swarm, and its glow keeps every pet tethered to the caller's will."],
+                ["Shepherd's Crook", "a tall staff of woven light-fiber; swept through the air, it conducts the brood like an orchestra — where the crook points, the swarm goes."],
+                ["Broodwhistle", "a small crystal whistle; each blown note hatches a new command into the swarm's wings."]
+              ],
+              powers: [
+                ["Basic", "Call the Brood", "Opens the hive-lantern and looses a cloud of glimmerlings — thumb-sized motes of living light that sting, harry, and overwhelm whatever the crook points at."],
+                ["Energize", "Glean the Field", "The swarm sweeps the battlefield for scattered light, drinking up every loose spark the mist tore free and pouring it back into the party as Radiance."],
+                ["Control", "Dawnmoth Shroud", "A living curtain of dawnmoths — broad-winged pets the size of shields — engulfs an enemy, beating wings of light against its face until it can't see, can't aim, and its strikes go wide."],
+                ["Utility", "Rallying Hum", "The brood takes up a single thrumming note; wrapped in the sound, allies strike faster, move quicker, and their powers ignite brighter."],
+                ["Control", "Swarmhold", "The whole brood drops onto one enemy at once — glimmerlings, dawnmoths, and prism wasps together — burying it under living weight until it can't move, can't cast, can't breathe."],
+                ["Ultimate", "The Sky Darkens", "The Swarmcaller shatters the hive-lantern's seal and the full brood descends — a sky-darkening storm of living light that engulfs every enemy on the field, pins them screaming in place, and rains their stolen Radiance down over the party like sunrise."]
+              ]
+            }
+          ]
+        }
+      };
+
+      var powerSetArt = {
+        "Bulwark": { src: "assets/lumitas-powerset-bulwark.webp", alt: "Prismatic Ink character concept for the Bulwark power set" },
+        "Solar Ward": { src: "assets/lumitas-powerset-solar-ward.webp", alt: "Prismatic Ink character concept for the Solar Ward power set" },
+        "Prism Mirror": { src: "assets/lumitas-powerset-prism-mirror.webp", alt: "Prismatic Ink character concept for the Prism Mirror power set" },
+        "Seism": { src: "assets/lumitas-powerset-seism.webp", alt: "Prismatic Ink character concept for the Seism power set" },
+        "Mender": { src: "assets/lumitas-powerset-mender.webp", alt: "Prismatic Ink character concept for the Mender power set" },
+        "Dawn Chorus": { src: "assets/lumitas-powerset-dawn-chorus.webp", alt: "Prismatic Ink character concept for the Dawn Chorus power set" },
+        "Lifestream": { src: "assets/lumitas-powerset-lifestream.webp", alt: "Prismatic Ink character concept for the Lifestream power set" },
+        "Wardkeeper": { src: "assets/lumitas-powerset-wardkeeper.webp", alt: "Prismatic Ink character concept for the Wardkeeper power set" },
+        "Shackler": { src: "assets/lumitas-powerset-shackler.webp", alt: "Prismatic Ink character concept for the Shackler power set" },
+        "Stasis": { src: "assets/lumitas-powerset-stasis.webp", alt: "Prismatic Ink character concept for the Stasis power set" },
+        "Shardstorm": { src: "assets/lumitas-powerset-shardstorm.webp", alt: "Prismatic Ink character concept for the Shardstorm power set" },
+        "Swarmcaller": { src: "assets/lumitas-powerset-swarmcaller.webp", alt: "Prismatic Ink character concept for the Swarmcaller power set conducting a brood of living-light creatures" }
+      };
+
+      var roleButtons = document.querySelectorAll('[data-role-open]');
+      var rolesView = document.querySelector('[data-drifter-view="roles"]');
+      var roleView = document.querySelector('[data-drifter-view="role"]');
+      var roleBack = document.querySelector('[data-role-back]');
+      var roleCode = document.getElementById('role-detail-code');
+      var roleTitle = document.getElementById('role-detail-title');
+      var roleDescription = document.getElementById('role-detail-description');
+      var setGrid = document.getElementById('power-set-grid');
+      var powerModal = document.getElementById('power-kit-modal');
+      var powerShell = powerModal.querySelector('.power-kit-shell');
+      var powerClose = powerModal.querySelector('[data-power-kit-close]');
+      var activeRoleKey = null;
+      var lastRoleButton = null;
+      var lastSetButton = null;
+
+      function showRole(roleKey, trigger) {
+        var role = roleData[roleKey];
+        activeRoleKey = roleKey;
+        lastRoleButton = trigger;
+        roleCode.textContent = role.code;
+        roleTitle.textContent = role.name;
+        roleDescription.textContent = role.description;
+        setGrid.innerHTML = '';
+        role.sets.forEach(function (set, index) {
+          var art = powerSetArt[set.name];
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'power-set-card';
+          card.innerHTML = '<figure class="power-set-thumb"><img src="" alt=""></figure><div class="power-set-card-body"><span class="concept-code">Power set ' + String(index + 1).padStart(2, '0') + ' · ' + role.name + '</span><h3></h3><p></p><span class="kit-cta">View full kit</span></div>';
+          var thumb = card.querySelector('img');
+          thumb.setAttribute('loading', 'lazy');
+          thumb.setAttribute('decoding', 'async');
+          thumb.src = art.src;
+          thumb.alt = art.alt;
+          card.querySelector('h3').textContent = set.name;
+          card.querySelector('p').textContent = set.fantasy;
+          card.addEventListener('click', function () { openPowerKit(roleKey, index, card); });
+          setGrid.appendChild(card);
+        });
+        rolesView.hidden = true;
+        roleView.hidden = false;
+        roleBack.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function backToRoles() {
+        roleView.hidden = true;
+        rolesView.hidden = false;
+        if (lastRoleButton) lastRoleButton.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function openPowerKit(roleKey, setIndex, trigger) {
+        var role = roleData[roleKey];
+        var set = role.sets[setIndex];
+        lastSetButton = trigger;
+        document.getElementById('power-kit-role').textContent = role.code;
+        document.getElementById('power-kit-title').textContent = set.name;
+        var art = powerSetArt[set.name];
+        var kitImage = document.getElementById('power-kit-image');
+        kitImage.src = art.src;
+        kitImage.alt = art.alt;
+        document.getElementById('power-kit-fantasy').textContent = set.fantasy;
+        var weapons = document.getElementById('power-kit-weapons');
+        var powers = document.getElementById('power-kit-powers');
+        weapons.innerHTML = '';
+        powers.innerHTML = '';
+        set.weapons.forEach(function (weapon) {
+          var item = document.createElement('li');
+          var strong = document.createElement('strong');
+          var span = document.createElement('span');
+          strong.textContent = weapon[0];
+          span.textContent = ' — ' + weapon[1];
+          item.appendChild(strong);
+          item.appendChild(span);
+          weapons.appendChild(item);
+        });
+        set.powers.forEach(function (power) {
+          var item = document.createElement('li');
+          var tag = document.createElement('span');
+          var copy = document.createElement('div');
+          var strong = document.createElement('strong');
+          var span = document.createElement('span');
+          tag.className = 'power-tag' + (power[0] === 'Ultimate' ? ' ultimate' : '');
+          tag.textContent = power[0];
+          copy.className = 'power-copy';
+          strong.textContent = power[1];
+          span.textContent = power[2];
+          copy.appendChild(strong);
+          copy.appendChild(span);
+          item.appendChild(tag);
+          item.appendChild(copy);
+          powers.appendChild(item);
+        });
+        powerClose.textContent = '← Back to ' + role.name + ' power sets';
+        powerModal.hidden = false;
+        document.body.classList.add('modal-open');
+        powerShell.scrollTop = 0;
+        powerClose.focus();
+      }
+
+      function closePowerKit() {
+        if (powerModal.hidden) return;
+        powerModal.hidden = true;
+        document.body.classList.remove('modal-open');
+        if (lastSetButton) lastSetButton.focus({ preventScroll: true });
+      }
+
+      roleButtons.forEach(function (button) {
+        button.addEventListener('click', function () { showRole(button.getAttribute('data-role-open'), button); });
+      });
+      document.querySelector('[data-page="drifters"]').addEventListener('click', function () {
+        if (!powerModal.hidden) closePowerKit();
+        roleView.hidden = true;
+        rolesView.hidden = false;
+      });
+      roleBack.addEventListener('click', backToRoles);
+      powerClose.addEventListener('click', closePowerKit);
+      powerModal.addEventListener('click', function (event) { if (event.target === powerModal) closePowerKit(); });
+      document.addEventListener('keydown', function (event) {
+        if (powerModal.hidden) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePowerKit();
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          powerClose.focus();
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reveals = document.querySelectorAll('.reveal');
+      if (reduce || !('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('visible'); });
+      } else {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { observer.observe(el); });
+      }
+
+      /* Safety net: never leave revealed content hidden if observation stalls —
+         reveal ALL of it, so print and full-page captures never show a blank board. */
+      window.setTimeout(function () {
+        document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) {
+          el.classList.add('visible');
+        });
+      }, 2600);
+
+      /* Deferred imagery: images inside hidden tab pages carry data-src in the
+         markup and only load when their page is first opened. */
+      function promoteDeferredImages(root) {
+        root.querySelectorAll('img[data-src]').forEach(function (img) {
+          img.setAttribute('src', img.getAttribute('data-src'));
+          img.removeAttribute('data-src');
+        });
+      }
+
+      var buttons = document.querySelectorAll('.filter');
+      var crew = document.querySelectorAll('.crew-card');
+      var crewStatus = document.getElementById('crew-filter-status');
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var filter = button.getAttribute('data-filter');
+          buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+          var shown = 0;
+          crew.forEach(function (card) {
+            var joins = Number(card.getAttribute('data-joins'));
+            var visible = filter === 'all' || joins <= Number(filter);
+            if (visible) shown++;
+            card.classList.toggle('dimmed', !visible);
+          });
+          if (crewStatus) {
+            crewStatus.innerHTML = filter === 'all'
+              ? 'Showing <strong>all ' + crew.length + '</strong> — the full crew, every phase.'
+              : 'By Phase ' + filter + ', <strong>' + shown + ' of ' + crew.length + '</strong> have joined — later arrivals are dimmed, not hidden, so the full roster stays in view.';
+          }
+        });
+      });
+
+      var boardNav = document.querySelector('.board-nav');
+      var backTop = document.getElementById('back-top');
+      function onScrollChrome() {
+        if (boardNav) boardNav.classList.toggle('is-scrolled', window.scrollY > 12);
+        if (backTop) backTop.classList.toggle('show', window.scrollY > 700);
+      }
+      window.addEventListener('scroll', onScrollChrome, { passive: true });
+      onScrollChrome();
+
+      if (backTop) backTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      });
+
+      var pageTabs = document.querySelectorAll('.page-tab');
+      var pageRoots = document.querySelectorAll('.page-root');
+      pageTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var page = tab.getAttribute('data-page');
+          var target = tab.getAttribute('data-target');
+          pageRoots.forEach(function (root) {
+            root.hidden = root.getAttribute('data-page-root') !== page;
+            if (!root.hidden) promoteDeferredImages(root);
+          });
+          pageTabs.forEach(function (item) {
+            item.setAttribute('aria-pressed', String(item === tab));
+          });
+          if (tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+          window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+          if (target) {
+            window.setTimeout(function () {
+              var section = document.getElementById(target);
+              if (section) section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            }, reduce ? 0 : 260);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

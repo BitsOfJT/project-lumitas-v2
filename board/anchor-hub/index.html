@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>LUMITAS: The Anchor Hub</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --content-cap: 480px;
+      --ink: #f7f6f2;
+      --muted: #aebcc9;
+      --panel: rgba(4, 7, 12, .94);
+      --panel-solid: #080d14;
+      --panel-line: rgba(232, 247, 255, .34);
+      --void: #03050a;
+      --stone: #e9edf0;
+      --stone-2: #192532;
+      --gold: #ffd05c;
+      --gold-soft: #fff0a8;
+      --green: #62e69d;
+      --green-soft: #c0ffd7;
+      --drifter: #37e9ff;
+      --drifter-soft: #c1f9ff;
+      --aether: #a98cff;
+      --aether-soft: #f5f0ff;
+      --prism-pink: #ff4db4;
+      --prism-cyan: #30edff;
+      --prism-violet: #9672ff;
+      --ink-black: #020308;
+      --shadow: rgba(0, 0, 0, .78);
+      --button: #eef9fb;
+      --button-ink: #060b12;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --ink: #fcfaf2;
+        --muted: #bac4c9;
+        --panel: rgba(7, 10, 15, .92);
+        --panel-solid: #0c1118;
+        --panel-line: rgba(233, 248, 250, .25);
+        --void: #05070b;
+        --stone: #dde1e2;
+        --stone-2: #1d2931;
+        --shadow: rgba(0, 0, 0, .7);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: var(--void);
+      color: var(--ink);
+      font-family: "Saira Semi Condensed", sans-serif;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+    }
+    button { font: inherit; }
+    .game-shell { position: fixed; inset: 0; overflow: hidden; background: var(--void); isolation: isolate; }
+    .game-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: #03050a url("assets/prismatic-world.webp") center / cover no-repeat;
+      filter: saturate(1.18) contrast(1.18);
+      transform: scale(1.02);
+    }
+    .game-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, transparent 0 20%, rgba(2,4,8,.18) 56%, rgba(2,4,8,.74) 100%);
+      mix-blend-mode: multiply;
+    }
+    #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: contrast(1.16) saturate(1.2); }
+    .hud {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(870px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--space-3);
+      pointer-events: none;
+    }
+    .objective, .factions, .hero-badge {
+      background: var(--panel);
+      border: 1px solid var(--panel-line);
+      box-shadow: 7px 7px 0 rgba(0,0,0,.56), 0 18px 38px var(--shadow), inset 0 0 0 1px rgba(48,237,255,.05);
+      backdrop-filter: blur(8px);
+    }
+    .hero-badge { width: 58px; height: 58px; overflow: hidden; position: relative; transform: skewX(-4deg); border-bottom: 3px solid var(--prism-cyan); }
+    .hero-badge img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 18%; transform: scale(1.25) skewX(4deg); filter: contrast(1.12) saturate(1.15); }
+    .hero-badge::after { content: "DRIFTER"; position: absolute; left: 3px; bottom: 2px; padding: 1px 4px; background: #020308; color: var(--prism-cyan); font: 700 8px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; transform: skewX(4deg); }
+    .objective { padding: var(--space-3) var(--space-4); border-radius: 0; border-left: 3px solid var(--prism-cyan); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+    .objective .label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .objective strong { font-family: "Barlow Condensed", sans-serif; font-size: clamp(15px, 2.3vw, 19px); font-weight: 700; letter-spacing: .025em; }
+    .obj-track { margin-top: var(--space-2); height: 3px; background: rgba(232,247,255,.14); overflow: hidden; }
+    .obj-track span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--prism-cyan), var(--gold)); transition: width .55s cubic-bezier(.22,1,.36,1); }
+    .obj-track span.done { background: var(--gold); }
+    .factions { display: flex; gap: var(--space-1); padding: var(--space-2); border-radius: 0; transform: skewX(-4deg); }
+    .sigil {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      border: 1px solid var(--panel-line);
+      background: color-mix(in srgb, var(--panel-solid) 84%, transparent);
+      clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+      opacity: .58;
+      transition: color .3s ease, opacity .3s ease, background .3s ease;
+    }
+    .sigil svg { width: 17px; height: 17px; }
+    .sigil.met { opacity: 1; color: var(--sigil); background: color-mix(in srgb, var(--sigil) 14%, var(--panel-solid)); box-shadow: 0 0 14px color-mix(in srgb, var(--sigil) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--sigil) 28%, transparent); }
+    .sigil { position: relative; }
+    .sigil.met::after { content: ""; position: absolute; right: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--sigil); box-shadow: 0 0 6px var(--sigil); }
+    .location-card {
+      position: absolute;
+      left: var(--space-4);
+      bottom: max(16px, env(safe-area-inset-bottom));
+      padding: var(--space-3) var(--space-3) var(--space-2);
+      min-width: 166px;
+      background: var(--panel);
+      border: 1px solid var(--panel-line);
+      border-left: 3px solid var(--prism-pink);
+      border-radius: 0;
+      box-shadow: 6px 6px 0 rgba(0,0,0,.44), 0 12px 30px var(--shadow);
+      pointer-events: none;
+    }
+    .location-card strong { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 16px; letter-spacing: .05em; text-transform: uppercase; }
+    .location-card span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(14px);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--panel-line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 3px;
+      box-shadow: 0 10px 28px var(--shadow);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .prompt.show { opacity: 1; transform: translateX(-50%) translateY(0); border-color: rgba(48,237,255,.55); }
+    .keycap { min-width: 26px; height: 24px; display: grid; place-items: center; padding: 0 5px; border: 1px solid var(--panel-line); background: var(--panel-solid); font-size: 10px; }
+    @keyframes keyPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(48,237,255,.0); } 50% { box-shadow: 0 0 0 4px rgba(48,237,255,.16); border-color: var(--prism-cyan); color: var(--prism-cyan); } }
+    .prompt.show .keycap { animation: keyPulse 1.6s ease-in-out infinite; }
+    .dialog-layer, .intro, .complete {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: var(--space-6);
+      background: rgba(4, 7, 13, .34);
+      transition: opacity .25s ease;
+    }
+    .dialog-layer[hidden], .intro[hidden], .complete[hidden] { display: none; }
+    .dialog-box {
+      align-self: end;
+      width: min(900px, 100%);
+      margin-bottom: max(20px, env(safe-area-inset-bottom));
+      background: var(--panel);
+      border: 2px solid #020308;
+      outline: 1px solid var(--panel-line);
+      border-top: 4px solid var(--faction);
+      box-shadow: 12px 12px 0 rgba(0,0,0,.68), 0 28px 75px rgba(0,0,0,.78);
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .portrait { position: relative; min-height: 268px; background-color: #05080d; background-position: 50% 20%; background-size: cover; border-right: 3px solid #020308; filter: contrast(1.08) saturate(1.12); }
+    .portrait::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 48%, rgba(4,7,12,.9)), linear-gradient(0deg, rgba(4,7,12,.56), transparent 48%); }
+    .portrait::after { content: ""; position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--faction) 74%, transparent); box-shadow: inset 0 0 0 2px #020308, inset 0 0 52px rgba(0,0,0,.28); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+    .portrait svg { display: none; }
+    .dialog-copy { padding: var(--space-4) var(--space-6) var(--space-4); display: flex; flex-direction: column; min-width: 0; }
+    .speaker { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
+    .speaker strong { font-family: "Barlow Condensed", sans-serif; font-size: 17px; color: var(--faction); }
+    .speaker span { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+    #dialogText { margin: var(--space-3) 0 var(--space-4); font-size: 15px; line-height: 1.55; min-height: 48px; }
+    .dialog-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: var(--space-2); }
+    .btn {
+      min-height: 40px;
+      border: 1px solid var(--panel-line);
+      border-radius: 2px;
+      padding: 0 15px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn.primary { background: var(--button); color: var(--button-ink); border-color: transparent; }
+    .btn { transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease; letter-spacing: .02em; }
+    .btn:hover { border-color: rgba(232,247,255,.65); transform: translateY(-1px); }
+    .btn.primary:hover { background: #fff; box-shadow: 4px 4px 0 rgba(48,237,255,.35); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 2px solid var(--aether); outline-offset: 2px; }
+    .dialog-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-1); }
+    .dialog-progress { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .dialog-dots { display: flex; gap: var(--space-1); }
+    .dialog-dots i { width: 16px; height: 3px; background: rgba(232,247,255,.18); display: block; }
+    .dialog-dots i.on { background: var(--faction); box-shadow: 0 0 6px var(--faction); }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .dialog-box { animation: riseIn .32s cubic-bezier(.22,1,.36,1); }
+    .cinematic { animation: riseIn .45s cubic-bezier(.22,1,.36,1); }
+    .cinematic {
+      position: relative;
+      width: min(920px, 100%);
+      min-height: 460px;
+      padding: clamp(34px, 6vw, 72px) clamp(28px, 7vw, 76px);
+      color: #f8f5ee;
+      background:
+        linear-gradient(90deg, rgba(3,5,10,.98) 0 48%, rgba(3,5,10,.78) 70%, rgba(3,5,10,.25)),
+        url("assets/prismatic-player.webp") 84% 18% / 58% auto no-repeat,
+        #05080d;
+      border: 1px solid rgba(225,245,247,.28);
+      border-left: 4px solid var(--prism-cyan);
+      box-shadow: 12px 12px 0 rgba(0,0,0,.5), 0 34px 100px rgba(0,0,0,.72);
+      text-align: left;
+      overflow: hidden;
+    }
+    .cinematic::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, transparent 56%, rgba(62,234,255,.1) 56.2%, transparent 56.6%, transparent 61%, rgba(255,79,184,.12) 61.2%, transparent 61.7%); }
+    .cinematic > * { position: relative; z-index: 1; max-width: var(--content-cap); }
+    .cinematic .mark { width: 42px; height: 58px; margin: 0 0 var(--space-4) var(--space-2); position: relative; filter: drop-shadow(4px 0 0 rgba(52,234,255,.6)) drop-shadow(-4px 0 0 rgba(255,79,184,.5)); }
+    .cinematic .mark::before, .cinematic .mark::after { content: ""; position: absolute; inset: 0; background: var(--aether-soft); clip-path: polygon(50% 0, 78% 45%, 50% 100%, 22% 45%); opacity: .9; }
+    .cinematic .mark::after { transform: scale(.52); background: #fff; filter: blur(3px); }
+    .cinematic h1 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-size: clamp(40px, 7vw, 74px); line-height: .88; letter-spacing: .015em; font-weight: 700; text-shadow: 4px 4px 0 #000; }
+    .cinematic .lore { margin: 12px 0 7px; color: var(--prism-cyan); font-family: "Barlow Condensed", sans-serif; font-size: clamp(13px, 2.8vw, 18px); }
+    .cinematic p { margin: var(--space-6) 0 var(--space-6); max-width: var(--content-cap); color: #c6d0d5; line-height: 1.55; font-size: 14px; }
+    .cinematic .btn.primary { background: #f1eee4; color: #111722; min-width: 150px; }
+    .hint-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+    .hint-row.touch-hints { display: none; }
+    @media (pointer: coarse) { .hint-row.desktop-hints { display: none; } .hint-row.touch-hints { display: flex; } }
+    .hint-row span { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid rgba(225,245,247,.22); background: rgba(2,3,8,.55); font-size: 11px; color: #d7dee2; letter-spacing: .02em; }
+    .hint-row b { font-family: "Barlow Condensed", sans-serif; font-size: 11px; letter-spacing: .08em; color: var(--prism-cyan); border: 1px solid rgba(48,237,255,.35); padding: 1px 5px; background: rgba(48,237,255,.08); }
+    .faction-line { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid rgba(225,245,247,.14); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .faction-line span { display: inline-flex; align-items: center; gap: var(--space-2); color: #c6d0d5; }
+    .faction-line i { width: 7px; height: 7px; transform: rotate(45deg); display: block; }
+    .complete .cinematic h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: clamp(25px, 6vw, 42px); }
+    .complete .cinematic { min-height: 0; background: linear-gradient(100deg, rgba(3,5,10,.97), rgba(8,13,22,.78)), url("assets/prismatic-world.webp") center / cover no-repeat; }
+    .complete .crest-row { display: flex; justify-content: flex-start; gap: var(--space-4); margin-bottom: var(--space-6); }
+    .complete .crest-row span { width: 34px; height: 34px; display: grid; place-items: center; transform: rotate(45deg); border: 1px solid currentColor; }
+    .complete .crest-row svg { width: 18px; transform: rotate(-45deg); }
+    .touch-controls { display: none; }
+    .hero-panel {
+      position: absolute;
+      right: var(--space-4);
+      top: max(92px, calc(env(safe-area-inset-top) + 78px));
+      width: 98px;
+      height: 154px;
+      padding: var(--space-1);
+      background: rgba(3,5,10,.9);
+      border: 1px solid var(--panel-line);
+      border-right: 3px solid var(--prism-cyan);
+      box-shadow: 7px 7px 0 rgba(0,0,0,.5);
+      pointer-events: none;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .hero-panel img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center; background: #05080d; filter: contrast(1.12) saturate(1.12); }
+    .hero-panel span { position: absolute; left: 7px; bottom: 7px; padding: 2px 5px; color: var(--prism-cyan); background: rgba(2,3,8,.9); font: 700 10px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; }
+    .help {
+      position: absolute;
+      right: var(--space-4);
+      bottom: max(16px, env(safe-area-inset-bottom));
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--panel-line);
+      border-left: 3px solid rgba(48,237,255,.55);
+      border-radius: 0;
+      padding: var(--space-2) var(--space-3);
+      font-size: 11px;
+      letter-spacing: .03em;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+    .location-card { backdrop-filter: blur(8px); transition: border-color .3s ease; }
+    .dpad button, .talk-button { transition: transform .12s ease, background .12s ease, border-color .12s ease; }
+    .dpad button:active, .talk-button:active { transform: scale(.94); background: rgba(48,237,255,.18); border-color: var(--prism-cyan); }
+    .talk-button { box-shadow: 0 0 0 4px rgba(48,237,255,.08), 0 10px 28px var(--shadow); border-color: rgba(48,237,255,.45) !important; }
+    button:focus-visible, .dpad button:focus-visible, .talk-button:focus-visible { outline: 2px solid var(--prism-cyan); outline-offset: 2px; }
+    /* Intro state: the intro's single call to action owns the screen.
+       HUD chrome, location card, help hint, hero portrait and touch
+       controls stay suppressed until the intro is dismissed, which also
+       leaves the cinematic Drifter as the only Drifter on the intro. */
+    .hud, .location-card, .help, .hero-panel, .touch-controls { transition: opacity .25s ease, visibility .25s ease; }
+    .game-shell:has(.intro:not([hidden])) .hud,
+    .game-shell:has(.intro:not([hidden])) .location-card,
+    .game-shell:has(.intro:not([hidden])) .help,
+    .game-shell:has(.intro:not([hidden])) .hero-panel {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    /* Touch controls are dimmed rather than removed while the intro is
+       open: visibly present, clearly inactive, and back to full
+       presence the moment the intro is dismissed. */
+    .game-shell:has(.intro:not([hidden])) .touch-controls {
+      opacity: .3;
+      pointer-events: none;
+    }
+    .game-shell:has(.intro:not([hidden])) .touch-controls .dpad,
+    .game-shell:has(.intro:not([hidden])) .touch-controls .talk-button {
+      pointer-events: none;
+    }
+    /* Grounding (taste 3D-grounding amendment): a soft, blurred contact
+       shadow pooled under the cinematic Drifter's feet so the figure
+       sits on the panel floor instead of floating over it. The darkest
+       part sits at the contact patch and falls off outward. */
+    .intro .cinematic::before {
+      content: "";
+      position: absolute;
+      right: 2%;
+      bottom: 4%;
+      width: 56%;
+      height: 20%;
+      background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,.78) 0%, rgba(0,0,0,.46) 42%, rgba(0,0,0,.16) 68%, transparent 78%);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+    @media (max-width: 720px), (pointer: coarse) {
+      .hud { grid-template-columns: 48px 1fr auto; gap: var(--space-1); }
+      .hero-badge { width: 48px; height: 48px; }
+      .hero-badge::after { font-size: 10px; letter-spacing: .02em; left: 1px; padding: 1px 2px; }
+      .objective { padding: var(--space-2) var(--space-3); min-width: 0; }
+      .objective .label { font-size: 10px; }
+      .objective strong { font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+      .factions { justify-self: end; margin-top: 0; padding: var(--space-1); }
+      .sigil { width: 29px; height: 29px; }
+      .location-card, .help { display: none; }
+      .hero-panel { width: 62px; height: 100px; right: 10px; top: 80px; padding: 3px; }
+      .hero-panel span { font-size: 8px; left: 4px; bottom: 4px; }
+      .touch-controls { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; padding: 0 var(--space-4) max(16px, env(safe-area-inset-bottom)); pointer-events: none; }
+      .dpad { width: 130px; height: 130px; position: relative; pointer-events: auto; }
+      .dpad button, .talk-button { position: absolute; border: 1px solid var(--panel-line); background: var(--panel); color: var(--ink); box-shadow: 0 7px 22px var(--shadow); }
+      .dpad button { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; font-size: 17px; }
+      .dpad .up { left: 44px; top: 0; }
+      .dpad .left { left: 0; top: 44px; }
+      .dpad .right { right: 0; top: 44px; }
+      .dpad .down { left: 44px; bottom: 0; }
+      .talk-button { position: relative; width: 68px; height: 68px; border-radius: 50%; pointer-events: auto; font-family: "Barlow Condensed", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+      .prompt { bottom: 112px; }
+      .dialog-layer { padding: var(--space-3); }
+      .dialog-box { grid-template-columns: 104px minmax(0, 1fr); margin-bottom: max(4px, env(safe-area-inset-bottom)); }
+      .portrait { min-height: 230px; background-position: 50% 18%; }
+      .portrait::before { width: auto; height: auto; }
+      .portrait svg { display: none; }
+      .dialog-copy { padding: var(--space-4); }
+      #dialogText { font-size: 14px; min-height: 70px; margin-top: var(--space-3); }
+      .dialog-actions { justify-content: stretch; }
+      .dialog-actions .btn { flex: 1; padding: 0 8px; }
+      .cinematic { min-height: 0; padding: var(--space-6); background: linear-gradient(90deg, rgba(3,5,10,.96), rgba(3,5,10,.58)), url("assets/prismatic-player.webp") 70% 18% / cover no-repeat; }
+      .cinematic > * { max-width: 340px; }
+      .cinematic p { max-width: 310px; }
+    }
+    @media (max-width: 720px) { .faction-line { display: flex; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); font-size: 10px; } }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .hint-row { display: none; }
+      .faction-line { margin-top: var(--space-2); padding-top: var(--space-2); gap: var(--space-2); font-size: 10px; }
+      .objective { padding: var(--space-2) var(--space-3); }
+      .objective .label { display: none; }
+      .objective strong { white-space: nowrap; }
+      .factions { padding: var(--space-1); }
+      .sigil { width: 28px; height: 28px; }
+      .touch-controls { padding-bottom: 8px; }
+      .dpad { transform: scale(.78); transform-origin: bottom left; }
+      .talk-button { width: 56px; height: 56px; }
+      .prompt { bottom: 60px; }
+      .dialog-box { grid-template-columns: 112px minmax(0, 1fr); }
+      .portrait { min-height: 144px; }
+      .dialog-copy { padding: 11px 14px; }
+      #dialogText { margin: 6px 0 8px; min-height: 38px; line-height: 1.4; }
+      .btn { min-height: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" aria-label="A walkable fantasy hub in the world of LUMITAS">
+    <canvas id="game" aria-label="The Anchor hub. Use W A S D or arrow keys to walk, and E to speak with nearby faction envoys."></canvas>
+
+    <section class="hud" aria-label="Journey progress">
+      <div class="hero-badge" title="The Drifter" aria-label="The Drifter, a hooded wanderer carrying crystallized Illumous light">
+        <img src="assets/prismatic-player.webp" alt="The hooded Drifter in a weathered dark cloak, carrying a teal crystal sword and dawn-lantern">
+      </div>
+      <div class="objective">
+        <span class="label">Current path</span>
+        <strong id="objectiveText">Meet the three factions · 0 of 3</strong>
+        <div class="obj-track" aria-hidden="true"><span id="objFill"></span></div>
+      </div>
+      <div class="factions" aria-label="Factions met">
+        <span class="sigil" id="hud-spark" style="--sigil: var(--gold)" title="Covenant of the Spark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 8.5 9.2 12 8l3.5 1.2L12 2Z"/><path d="m8.5 9.2-4 3.3 5 .8L12 22l2.5-8.7 5-.8-4-3.3"/></svg>
+        </span>
+        <span class="sigil" id="hud-thorn" style="--sigil: var(--green)" title="Thorn Pact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9"/><path d="M12 12C6 11 4 7 4 3c5 .4 8 3 8 8Z"/><path d="M12 16c5-1 7-4 8-8-5 0-8 2-8 7Z"/></svg>
+        </span>
+        <span class="sigil" id="hud-drifter" style="--sigil: var(--drifter)" title="Free Drifters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16"/><path d="m7 7 10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+      </div>
+    </section>
+
+    <aside class="hero-panel" aria-label="Playable character: The Drifter">
+      <img src="assets/prismatic-player.webp" alt="Full portrait of the playable Drifter with a dark hood, prismatic crystal gear, teal crystal sword, and dawn-lantern">
+      <span>THE DRIFTER</span>
+    </aside>
+
+    <div class="location-card" aria-hidden="true">
+      <strong id="locationName">The Anchor</strong>
+      <span id="locationSub">Heart of the broken ring</span>
+    </div>
+    <div class="help" aria-hidden="true">WASD / arrows to walk · E to speak</div>
+    <div class="prompt" id="talkPrompt" aria-live="polite"><span class="keycap">E</span><span id="promptText">Speak</span></div>
+
+    <div class="touch-controls" aria-label="Touch controls">
+      <div class="dpad">
+        <button class="up" data-dir="up" aria-label="Walk up">▲</button>
+        <button class="left" data-dir="left" aria-label="Walk left">◀</button>
+        <button class="right" data-dir="right" aria-label="Walk right">▶</button>
+        <button class="down" data-dir="down" aria-label="Walk down">▼</button>
+      </div>
+      <button class="talk-button" id="talkButton" aria-label="Talk to nearby character">TALK</button>
+    </div>
+
+    <section class="dialog-layer" id="dialogLayer" hidden aria-modal="true" role="dialog" aria-labelledby="speakerName">
+      <div class="dialog-box" id="dialogBox" style="--faction: var(--gold)">
+        <div class="portrait" id="portrait" role="img" aria-label="Faction envoy portrait"></div>
+        <div class="dialog-copy">
+          <div class="speaker"><strong id="speakerName"></strong><span id="speakerTitle"></span></div>
+          <p id="dialogText"></p>
+          <div class="dialog-meta" aria-hidden="true"><span class="dialog-progress" id="dialogProgress">1 / 3</span><span class="dialog-dots" id="dialogDots"><i class="on"></i><i></i><i></i></span></div>
+          <div class="dialog-actions">
+            <button class="btn" id="leaveDialog">Leave</button>
+            <button class="btn primary" id="nextDialog">Continue</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro" id="intro" aria-modal="true" role="dialog" aria-labelledby="introTitle">
+      <div class="cinematic" aria-label="A Drifter raises a prismatic shard beneath the broken ring of Illumitar">
+        <div class="mark" aria-hidden="true"></div>
+        <h1 id="introTitle">THE ANCHOR</h1>
+        <div class="lore">The ring broke. Magic poured through.</div>
+        <p>You arrive at the last fixed point in Illumitar. Three factions wait across the hub. Walk the paths, hear what they believe, then choose where to linger.</p>
+        <div class="hint-row desktop-hints" aria-label="How to play">
+          <span><b>WASD</b> Walk</span>
+          <span><b>E</b> Speak</span>
+          <span><b>CLICK</b> Move to point</span>
+          <span><b>ESC</b> Leave talk</span>
+        </div>
+        <div class="hint-row touch-hints" aria-label="How to play on touch">
+          <span><b>D-PAD</b> Walk</span>
+          <span><b>TALK</b> Speak to an envoy</span>
+        </div>
+        <button class="btn primary" id="enterHub">Enter the hub</button>
+        <div class="faction-line" aria-hidden="true">
+          <span><i style="background:var(--gold)"></i> Covenant of the Spark</span>
+          <span><i style="background:var(--green)"></i> Thorn Pact</span>
+          <span><i style="background:var(--drifter)"></i> Free Drifters</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="complete" id="complete" hidden aria-modal="true" role="dialog" aria-labelledby="completeTitle">
+      <div class="cinematic">
+        <div class="crest-row" aria-hidden="true">
+          <span style="color:var(--gold)">◆</span><span style="color:var(--green)">◆</span><span style="color:var(--drifter)">◆</span>
+        </div>
+        <h2 id="completeTitle">Three paths. One broken realm.</h2>
+        <p>The factions know your face now. The Anchor remains open—wander, return to any envoy, and listen again.</p>
+        <p style="margin-top:-14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--prism-cyan)">All three factions met · The Anchor is yours to wander</p>
+        <button class="btn primary" id="keepWalking">Keep walking</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var canvas = document.getElementById("game");
+    var ctx = canvas.getContext("2d");
+    var intro = document.getElementById("intro");
+    var dialogLayer = document.getElementById("dialogLayer");
+    var complete = document.getElementById("complete");
+    var talkPrompt = document.getElementById("talkPrompt");
+    var promptText = document.getElementById("promptText");
+    var objectiveText = document.getElementById("objectiveText");
+    var locationName = document.getElementById("locationName");
+    var locationSub = document.getElementById("locationSub");
+    var objFill = document.getElementById("objFill");
+    var dialogProgress = document.getElementById("dialogProgress");
+    var dialogDots = document.getElementById("dialogDots");
+    var speakerName = document.getElementById("speakerName");
+    var speakerTitle = document.getElementById("speakerTitle");
+    var dialogText = document.getElementById("dialogText");
+    var dialogBox = document.getElementById("dialogBox");
+    var portrait = document.getElementById("portrait");
+    var nextDialog = document.getElementById("nextDialog");
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var width = 0, height = 0, dpr = 1;
+    var player = { x: 900, y: 955, r: 16, facing: -Math.PI / 2, step: 0 };
+    var camera = { x: player.x, y: player.y };
+    var keys = { up: false, down: false, left: false, right: false };
+    var clickTarget = null;
+    var activeNpc = null;
+    var dialogIndex = 0;
+    var gameStarted = false;
+    var completionShown = false;
+    var last = performance.now();
+    var nearby = null;
+    var palette = {};
+    var worldArt = new Image();
+    worldArt.src = "assets/prismatic-world.webp";
+    var hubArt = new Image();
+    hubArt.src = "assets/prismatic-anchor-hub.webp";
+
+    var sigils = {
+      spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 8.5 9.2 12 8l3.5 1.2L12 2Z"/><path d="m8.5 9.2-4 3.3 5 .8L12 22l2.5-8.7 5-.8-4-3.3"/></svg>',
+      thorn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9"/><path d="M12 12C6 11 4 7 4 3c5 .4 8 3 8 8Z"/><path d="M12 16c5-1 7-4 8-8-5 0-8 2-8 7Z"/></svg>',
+      drifter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16"/><path d="m7 7 10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg>'
+    };
+
+    var npcs = [
+      {
+        id: "spark", x: 900, y: 260, color: "gold", met: false, art: "assets/prismatic-warden.webp",
+        name: "Seraph Vey", title: "Covenant of the Spark",
+        lines: [
+          "You stand at the Anchor, Drifter—the one point the Shattering could not move. We keep its flame so the realm remembers what dawn looked like.",
+          "Illumous is not merely power. It is a promise: light given shape by discipline, then offered in service to those still lost in the fracture.",
+          "The Eclipsed Sovereign carries no light. His crystal heart had it once; now it is only an absence wearing a crown. When you face him, remember the difference."
+        ]
+      },
+      {
+        id: "thorn", x: 375, y: 655, color: "green", met: false, art: "assets/prismatic-thorn.webp",
+        name: "Mirel Rootbound", title: "Thorn Pact",
+        lines: [
+          "Careful where you step. Stone remembers weight, roots remember blood, and the Wilde remembers every map someone tried to force upon it.",
+          "The Covenant would mend the ring exactly as it was. We would let it become what it is becoming. Survival is not restoration; it is adaptation.",
+          "If the path shifts beneath you, do not fight it. Listen first. The living world rarely speaks twice."
+        ]
+      },
+      {
+        id: "drifter", x: 1425, y: 655, color: "drifter", met: false, art: "assets/prismatic-drifter-tank.webp",
+        name: "Kael Rook", title: "Free Drifters",
+        lines: [
+          "No oath at this table. No roots around your ankles. If you can cross a broken sector and bring everyone home, you have a place with us.",
+          "We chart the pieces the factions ignore: unstable gates, scavenger trails, lost settlements. The Anchor is home only because every road leads away from it.",
+          "Take work when you want it. Share what you learn. And never let anyone tell you freedom means walking alone."
+        ]
+      }
+    ];
+
+    npcs.forEach(function (npc) { npc.sprite = new Image(); npc.sprite.src = npc.art; });
+
+    var stars = [];
+    var seed = 8157;
+    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var s = 0; s < 170; s++) stars.push({ x: rand(), y: rand(), r: .35 + rand() * 1.45, a: .16 + rand() * .55 });
+
+    function readPalette() {
+      var cs = getComputedStyle(document.documentElement);
+      palette = {
+        void: cs.getPropertyValue("--void").trim(), stone: cs.getPropertyValue("--stone").trim(), stone2: cs.getPropertyValue("--stone-2").trim(),
+        gold: cs.getPropertyValue("--gold").trim(), goldSoft: cs.getPropertyValue("--gold-soft").trim(), green: cs.getPropertyValue("--green").trim(),
+        greenSoft: cs.getPropertyValue("--green-soft").trim(), drifter: cs.getPropertyValue("--drifter").trim(), drifterSoft: cs.getPropertyValue("--drifter-soft").trim(),
+        aether: cs.getPropertyValue("--aether").trim(), aetherSoft: cs.getPropertyValue("--aether-soft").trim(), ink: cs.getPropertyValue("--ink").trim()
+      };
+    }
+
+    function resize() {
+      width = window.innerWidth; height = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + "px"; canvas.style.height = height + "px";
+      readPalette();
+    }
+    window.addEventListener("resize", resize, { passive: true });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readPalette);
+    resize();
+
+    function pointInEllipse(x, y, cx, cy, rx, ry) {
+      var dx = (x - cx) / rx, dy = (y - cy) / ry; return dx * dx + dy * dy <= 1;
+    }
+    function walkable(x, y) {
+      return pointInEllipse(x, y, 900, 675, 440, 335) ||
+        pointInEllipse(x, y, 900, 265, 300, 220) ||
+        pointInEllipse(x, y, 350, 655, 290, 225) ||
+        pointInEllipse(x, y, 1450, 655, 290, 225) ||
+        pointInEllipse(x, y, 900, 1000, 270, 190) ||
+        (x > 820 && x < 980 && y > 160 && y < 1040) ||
+        (y > 585 && y < 725 && x > 280 && x < 1520);
+    }
+
+    function setKey(code, down) {
+      if (code === "ArrowUp" || code === "KeyW") keys.up = down;
+      if (code === "ArrowDown" || code === "KeyS") keys.down = down;
+      if (code === "ArrowLeft" || code === "KeyA") keys.left = down;
+      if (code === "ArrowRight" || code === "KeyD") keys.right = down;
+    }
+    window.addEventListener("keydown", function (e) {
+      if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code) > -1) e.preventDefault();
+      setKey(e.code, true);
+      if ((e.code === "KeyE" || e.code === "Enter") && gameStarted && dialogLayer.hidden && complete.hidden) interact();
+      if (e.code === "Escape" && !dialogLayer.hidden) closeDialog(false);
+    });
+    window.addEventListener("keyup", function (e) { setKey(e.code, false); });
+
+    document.querySelectorAll(".dpad button").forEach(function (button) {
+      var dir = button.getAttribute("data-dir");
+      function on(e) { e.preventDefault(); keys[dir] = true; clickTarget = null; }
+      function off(e) { e.preventDefault(); keys[dir] = false; }
+      button.addEventListener("pointerdown", on); button.addEventListener("pointerup", off); button.addEventListener("pointercancel", off); button.addEventListener("pointerleave", off);
+    });
+
+    canvas.addEventListener("pointerdown", function (e) {
+      if (!gameStarted || !dialogLayer.hidden || !complete.hidden || e.pointerType !== "mouse") return;
+      var rect = canvas.getBoundingClientRect();
+      var wx = camera.x + (e.clientX - rect.left - width / 2);
+      var wy = camera.y + (e.clientY - rect.top - height / 2);
+      if (walkable(wx, wy)) clickTarget = { x: wx, y: wy };
+    });
+
+    document.getElementById("enterHub").addEventListener("click", function () { intro.hidden = true; gameStarted = true; canvas.focus(); });
+    document.getElementById("talkButton").addEventListener("click", interact);
+    document.getElementById("leaveDialog").addEventListener("click", function () { closeDialog(false); });
+    nextDialog.addEventListener("click", function () {
+      if (!activeNpc) return;
+      dialogIndex++;
+      if (dialogIndex >= activeNpc.lines.length) closeDialog(true); else showDialogLine();
+    });
+    document.getElementById("keepWalking").addEventListener("click", function () { complete.hidden = true; canvas.focus(); });
+
+    function interact() {
+      if (!gameStarted || !nearby || !dialogLayer.hidden) return;
+      activeNpc = nearby; dialogIndex = 0; clickTarget = null;
+      dialogBox.style.setProperty("--faction", "var(--" + activeNpc.color + ")");
+      portrait.innerHTML = sigils[activeNpc.id];
+      portrait.style.backgroundImage = "url('" + activeNpc.art + "')";
+      portrait.setAttribute("aria-label", activeNpc.name + ", " + activeNpc.title);
+      speakerName.textContent = activeNpc.name; speakerTitle.textContent = activeNpc.title;
+      dialogLayer.hidden = false; showDialogLine(); nextDialog.focus();
+    }
+    function showDialogLine() {
+      dialogText.textContent = activeNpc.lines[dialogIndex];
+      nextDialog.textContent = dialogIndex === activeNpc.lines.length - 1 ? "Finish" : "Continue";
+      if (dialogProgress) dialogProgress.textContent = (dialogIndex + 1) + " / " + activeNpc.lines.length;
+      if (dialogDots) {
+        var dots = "";
+        for (var d = 0; d < activeNpc.lines.length; d++) dots += '<i class="' + (d <= dialogIndex ? "on" : "") + '"></i>';
+        dialogDots.innerHTML = dots;
+      }
+    }
+    function closeDialog(finished) {
+      if (finished && activeNpc) {
+        activeNpc.met = true;
+        document.getElementById("hud-" + activeNpc.id).classList.add("met");
+        var met = npcs.filter(function (n) { return n.met; }).length;
+        objectiveText.textContent = met < 3 ? "Meet the three factions · " + met + " of 3" : "All three factions met";
+        if (objFill) { objFill.style.width = (met / 3 * 100) + "%"; objFill.classList.toggle("done", met === 3); }
+        if (met === 3 && !completionShown) { completionShown = true; window.setTimeout(function () { complete.hidden = false; document.getElementById("keepWalking").focus(); }, 250); }
+      }
+      dialogLayer.hidden = true; activeNpc = null; canvas.focus();
+    }
+
+    function update(dt) {
+      nearby = null;
+      for (var i = 0; i < npcs.length; i++) {
+        var dxn = npcs[i].x - player.x, dyn = npcs[i].y - player.y;
+        if (Math.hypot(dxn, dyn) < 92) { nearby = npcs[i]; break; }
+      }
+      talkPrompt.classList.toggle("show", !!nearby && gameStarted && dialogLayer.hidden && complete.hidden);
+      if (nearby) promptText.textContent = "Speak with " + nearby.name;
+
+      if (!gameStarted || !dialogLayer.hidden || !complete.hidden) return;
+      var dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      var dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      if (!dx && !dy && clickTarget) {
+        var tx = clickTarget.x - player.x, ty = clickTarget.y - player.y, td = Math.hypot(tx, ty);
+        if (td < 6) clickTarget = null; else { dx = tx / td; dy = ty / td; }
+      } else if (dx || dy) clickTarget = null;
+      var len = Math.hypot(dx, dy);
+      if (len) {
+        dx /= len; dy /= len; player.facing = Math.atan2(dy, dx);
+        var speed = 185; var nx = player.x + dx * speed * dt; var ny = player.y + dy * speed * dt;
+        if (walkable(nx, player.y)) player.x = nx;
+        if (walkable(player.x, ny)) player.y = ny;
+        player.step += dt * 9;
+      }
+      var follow = reduceMotion ? 1 : Math.min(1, dt * 5);
+      camera.x += (player.x - camera.x) * follow; camera.y += (player.y - camera.y) * follow;
+      updateLocation();
+    }
+
+    var lastLocation = "";
+    function updateLocation() {
+      var name = "The Anchor", sub = "Heart of the broken ring";
+      if (player.y < 430) { name = "Ember Court"; sub = "Covenant of the Spark"; }
+      else if (player.x < 610) { name = "The Rootward"; sub = "Thorn Pact enclave"; }
+      else if (player.x > 1190) { name = "Wayfarer Deck"; sub = "Free Drifters' berth"; }
+      else if (player.y > 850) { name = "South Landing"; sub = "Gateway to the broken ring"; }
+      if (name === lastLocation) return;
+      lastLocation = name;
+      locationName.textContent = name; locationSub.textContent = sub;
+    }
+
+    function islandPath() {
+      ctx.beginPath();
+      ctx.moveTo(610,430); ctx.lineTo(770,350); ctx.lineTo(1030,350); ctx.lineTo(1190,430); ctx.lineTo(1320,610); ctx.lineTo(1250,850); ctx.lineTo(1050,970); ctx.lineTo(750,970); ctx.lineTo(550,850); ctx.lineTo(480,610); ctx.closePath();
+      ctx.moveTo(735,185); ctx.lineTo(900,105); ctx.lineTo(1065,185); ctx.lineTo(1120,330); ctx.lineTo(1030,435); ctx.lineTo(770,435); ctx.lineTo(680,330); ctx.closePath();
+      ctx.moveTo(820,300); ctx.lineTo(980,300); ctx.lineTo(980,545); ctx.lineTo(820,545); ctx.closePath();
+      ctx.moveTo(85,590); ctx.lineTo(250,455); ctx.lineTo(510,490); ctx.lineTo(650,620); ctx.lineTo(555,800); ctx.lineTo(250,845); ctx.lineTo(85,720); ctx.closePath();
+      ctx.moveTo(470,585); ctx.lineTo(850,585); ctx.lineTo(850,725); ctx.lineTo(470,725); ctx.closePath();
+      ctx.moveTo(1715,590); ctx.lineTo(1550,455); ctx.lineTo(1290,490); ctx.lineTo(1150,620); ctx.lineTo(1245,800); ctx.lineTo(1550,845); ctx.lineTo(1715,720); ctx.closePath();
+      ctx.moveTo(950,585); ctx.lineTo(1330,585); ctx.lineTo(1330,725); ctx.lineTo(950,725); ctx.closePath();
+      ctx.moveTo(735,910); ctx.lineTo(1065,910); ctx.lineTo(1160,1015); ctx.lineTo(1030,1135); ctx.lineTo(770,1135); ctx.lineTo(640,1015); ctx.closePath();
+      ctx.moveTo(820,790); ctx.lineTo(980,790); ctx.lineTo(980,1015); ctx.lineTo(820,1015); ctx.closePath();
+    }
+
+    function drawWorld(time) {
+      ctx.save();
+      ctx.translate(width / 2 - camera.x, height / 2 - camera.y);
+
+      if (hubArt.complete && hubArt.naturalWidth) {
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,.88)"; ctx.shadowBlur = 44;
+        ctx.drawImage(hubArt, 0, 0, 1800, 1200);
+        ctx.restore();
+      } else {
+        islandPath(); ctx.fillStyle = palette.stone2; ctx.fill(); ctx.lineWidth = 24; ctx.strokeStyle = "#030507"; ctx.stroke();
+        drawAnchor(time);
+      }
+      var wash = ctx.createLinearGradient(0,160,0,1120); wash.addColorStop(0,"rgba(3,5,10,.08)"); wash.addColorStop(.65,"rgba(3,5,10,.02)"); wash.addColorStop(1,"rgba(3,5,10,.32)"); ctx.fillStyle=wash;ctx.fillRect(0,0,1800,1200);
+
+      for (var i = 0; i < npcs.length; i++) drawNpc(npcs[i], time);
+      drawPlayer(time);
+      ctx.restore();
+    }
+
+    function crystalShard(x, y, scale, color, angle, glow) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle || 0); ctx.scale(scale, scale);
+      ctx.shadowColor = color; ctx.shadowBlur = glow ? 13 : 0;
+      ctx.fillStyle = color; ctx.strokeStyle = "#020308"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0,-24); ctx.lineTo(9,-5); ctx.lineTo(5,18); ctx.lineTo(0,25); ctx.lineTo(-8,14); ctx.lineTo(-10,-6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,.78)";
+      ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(3,-3); ctx.lineTo(0,14); ctx.lineTo(-4,-4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,77,180,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-7,-4); ctx.lineTo(3,-3); ctx.lineTo(7,-5); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAnchor(time) {
+      var pulse = reduceMotion ? .5 : (Math.sin(time * .002) + 1) / 2;
+      ctx.save(); ctx.translate(900,635);
+      var glow = ctx.createRadialGradient(0,0,20,0,0,150); glow.addColorStop(0,"rgba(147,136,239,.28)"); glow.addColorStop(1,"rgba(147,136,239,0)"); ctx.fillStyle=glow; ctx.beginPath();ctx.arc(0,0,150,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle = palette.aether; ctx.globalAlpha = .32; ctx.lineWidth = 2;
+      for (var r=58;r<=110;r+=26){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();}
+      ctx.globalAlpha=.65; for(var k=0;k<8;k++){var a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*58,Math.sin(a)*58);ctx.lineTo(Math.cos(a)*110,Math.sin(a)*110);ctx.stroke();}
+      ctx.globalAlpha=1;
+      ctx.fillStyle = palette.aetherSoft; ctx.shadowColor = palette.aether; ctx.shadowBlur = 22 + pulse * 12;
+      ctx.beginPath();ctx.moveTo(0,-92);ctx.lineTo(29,-22);ctx.lineTo(13,55);ctx.lineTo(0,78);ctx.lineTo(-15,52);ctx.lineTo(-28,-22);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.72)";ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(-3,-72);ctx.lineTo(8,-22);ctx.lineTo(1,40);ctx.lineTo(-6,-18);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+
+    function npcColor(npc) { return npc.color === "gold" ? palette.gold : npc.color === "green" ? palette.green : palette.drifter; }
+    function drawNpc(npc, time) {
+      var c = npcColor(npc); var bob = reduceMotion ? 0 : Math.sin(time*.003+npc.x)*1.5;
+      ctx.save();ctx.translate(npc.x,npc.y+bob);
+      ctx.fillStyle="rgba(0,0,0,.62)";ctx.beginPath();ctx.ellipse(0,39,35,11,0,0,Math.PI*2);ctx.fill();
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(38,-35);ctx.lineTo(34,35);ctx.lineTo(0,52);ctx.lineTo(-34,35);ctx.lineTo(-38,-35);ctx.closePath();ctx.clip();
+      if(npc.sprite.complete && npc.sprite.naturalWidth){
+        var sw=npc.sprite.naturalWidth, sh=npc.sprite.naturalHeight;
+        var cropX=sw*.14, cropY=sh*.05, cropW=sw*.72, cropH=sh*.9;
+        if(npc.id==="thorn"){cropX=sw*.18;cropW=sw*.64;cropY=sh*.02;cropH=sh*.94;}
+        ctx.drawImage(npc.sprite,cropX,cropY,cropW,cropH,-41,-66,82,122);
+      } else { ctx.fillStyle="#1a2632";ctx.fillRect(-41,-66,82,122); }
+      var shade=ctx.createLinearGradient(-40,-60,40,50);shade.addColorStop(0,"rgba(255,255,255,.08)");shade.addColorStop(.52,"rgba(0,0,0,0)");shade.addColorStop(1,"rgba(0,0,0,.3)");ctx.fillStyle=shade;ctx.fillRect(-42,-68,84,126);
+      ctx.restore();
+      ctx.shadowColor=c;ctx.shadowBlur=npc.met?17:9;ctx.strokeStyle="#020308";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(38,-35);ctx.lineTo(34,35);ctx.lineTo(0,52);ctx.lineTo(-34,35);ctx.lineTo(-38,-35);ctx.closePath();ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle=c;ctx.strokeStyle="#020308";ctx.lineWidth=5;ctx.font="700 21px Saira Semi Condensed";ctx.textAlign="center";ctx.strokeText(npc.met?"◆":"!",0,-73);ctx.fillText(npc.met?"◆":"!",0,-73);
+      ctx.restore();
+    }
+
+    function drawPlayer(time) {
+      var bounce = reduceMotion ? 0 : Math.abs(Math.sin(player.step))*2.5;
+      ctx.save();ctx.translate(player.x,player.y-bounce);ctx.rotate(player.facing+Math.PI/2);ctx.lineJoin="round";ctx.lineCap="round";
+      ctx.fillStyle="rgba(0,0,0,.52)";ctx.beginPath();ctx.ellipse(0,27+bounce,25,9,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#020308";ctx.lineWidth=7;
+      ctx.fillStyle="#101721";ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(21,-15);ctx.lineTo(18,26);ctx.lineTo(0,34);ctx.lineTo(-19,25);ctx.lineTo(-22,-14);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#27313b";ctx.beginPath();ctx.moveTo(0,-39);ctx.lineTo(13,-29);ctx.lineTo(10,-13);ctx.lineTo(0,-8);ctx.lineTo(-11,-14);ctx.lineTo(-14,-29);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#0a0e15";ctx.beginPath();ctx.moveTo(-8,-25);ctx.lineTo(8,-25);ctx.lineTo(5,-16);ctx.lineTo(-5,-16);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="#7e6d5c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-13,-8);ctx.lineTo(14,19);ctx.stroke();
+      crystalShard(-20,-8,.5,palette.aether,-.5,true); crystalShard(-14,-18,.36,palette.drifter,-.28,true);
+      ctx.save();ctx.translate(15,5);ctx.rotate(-.28);ctx.shadowColor=palette.drifter;ctx.shadowBlur=14;ctx.fillStyle=palette.drifterSoft;ctx.strokeStyle="#020308";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(6,6);ctx.lineTo(2,39);ctx.lineTo(-3,46);ctx.lineTo(-6,37);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(-1,3,2,31);ctx.restore();
+      ctx.save();ctx.translate(-14,16);ctx.fillStyle="#8e612f";ctx.strokeStyle="#020308";ctx.lineWidth=3;ctx.fillRect(-5,-7,10,13);ctx.strokeRect(-5,-7,10,13);ctx.fillStyle="#ffd778";ctx.shadowColor="#ffbf4a";ctx.shadowBlur=9;ctx.fillRect(-2,-4,4,7);ctx.restore();
+      ctx.strokeStyle="rgba(236,246,250,.58)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,2);ctx.lineTo(4,21);ctx.moveTo(10,-7);ctx.lineTo(13,13);ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBackdrop(time) {
+      ctx.fillStyle=palette.void;ctx.fillRect(0,0,width,height);
+      if (worldArt.complete && worldArt.naturalWidth) {
+        var scale=Math.max(width/worldArt.naturalWidth,height/worldArt.naturalHeight);
+        var iw=worldArt.naturalWidth*scale, ih=worldArt.naturalHeight*scale;
+        ctx.save();ctx.globalAlpha=.34;ctx.filter="saturate(1.25) contrast(1.15)";ctx.drawImage(worldArt,(width-iw)/2,(height-ih)/2,iw,ih);ctx.restore();
+        ctx.fillStyle="rgba(3,5,9,.48)";ctx.fillRect(0,0,width,height);
+      }
+      ctx.save();
+      for(var i=0;i<stars.length;i++){var st=stars[i];ctx.globalAlpha=st.a*(reduceMotion?1:(.75+.25*Math.sin(time*.001+i)));ctx.fillStyle=palette.aetherSoft;ctx.beginPath();ctx.arc(st.x*width,st.y*height,st.r,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+      ctx.save();ctx.globalCompositeOperation="screen";ctx.globalAlpha=.22;
+      var beamColors=["#35edff","#ff4fb8","#ffd84d","#8c72ff"];
+      for(var b=0;b<4;b++){ctx.fillStyle=beamColors[b];ctx.beginPath();ctx.moveTo(width*.72,height*.05);ctx.lineTo(width*(.15+b*.15),height);ctx.lineTo(width*(.18+b*.15),height);ctx.closePath();ctx.fill();}
+      ctx.restore();
+      var vg=ctx.createRadialGradient(width/2,height/2,Math.min(width,height)*.18,width/2,height/2,Math.max(width,height)*.72);vg.addColorStop(0,"rgba(92,100,150,.02)");vg.addColorStop(1,"rgba(0,0,0,.72)");ctx.fillStyle=vg;ctx.fillRect(0,0,width,height);
+    }
+
+    function frame(now) {
+      var dt=Math.min(.04,(now-last)/1000);last=now;update(dt);
+      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr,0,0,dpr,0,0);
+      drawBackdrop(now);drawWorld(now);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

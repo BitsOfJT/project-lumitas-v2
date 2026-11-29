@@ -1,0 +1,8 @@
+{
+  "entry": "index.html",
+  "managedCronJobs": [],
+  "name": "LUMITAS — Project Board",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "aetherfall-project-board"
+}

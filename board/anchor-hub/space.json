@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "LUMITAS: The Anchor Hub",
+  "slug": "lumitas-the-anchor-hub",
+  "managedCronJobs": []
+}
