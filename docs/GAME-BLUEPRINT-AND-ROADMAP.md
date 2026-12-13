@@ -38,12 +38,21 @@
 
 > **Core rule:** Flesh out Power Sets, signature weapons, Radiance economy, and combat mechanics **iteratively at each rung** instead of writing 72 abilities upfront before combat feels great.
 
-### Phase 0 — Systems Spec & Architecture *(Paper + Data Design)*
+### Phase 0 — Pre-Production: Lore, Visual Direction & Systems Spec *(Paper + Data Design)*
+
+#### Track A — Lean World Bible & Visual Direction *(guides characters, weapons & world)*
+- **Illumitar & The Shattering:** Ring-world geography, skybox (dying star + broken ring arcs), ancient crystal ruins vs. scavenged sci-fi tech, and why The Anchor holds fast.
+- **Light vs. Mist Visual Rules:** Physical behavior and color language of **Illumous** (crystallized hard-light per role) vs. **The Mist** (silhouette-stealing fog, ember eyes, corruption effects).
+- **Faction & Species Design Guides:** Silhouettes, materials, and palettes for **Covenant of the Spark**, **Thorn Pact**, **Free Drifters**, and **Citizens** (*Warden*, *Chorus*, *Wisp*).
+- **Vertical Slice Cast & Look Lock:** Lock the 3D **Unity URP art style** (shaders, lighting, proportions) and detail **The Anchor**'s 4 districts, the 3 envoys, the *Bulwark / Mender / Shackler* Drifter gear looks, and *Gloomfiend / Murkmaw* designs — leaving deeper zone and side-quest lore to expand iteratively in Phases 3–4 so Phase 0 stays focused and doesn't stall playtesting.
+
+#### Track B — Core Systems & Unity Architecture
 - **Flesh out the 3 Vertical Slice Power Sets in mechanical detail:** **Bulwark** (Tank), **Mender** (Healer), **Shackler** (Conduit) — exact DPS vs. Support stance modifiers, Radiance costs/regen, cooldowns, aggro/heal/CC rules, and 2–3 distinct signature weapons per set.
 - **Design the Core Re-attunement Cost & Skill Respec economy** (what currency/reagents come from Wilde dives and make Power-Set switching meaningful without feeling punishing).
 - **Define the PvE Counter Triangle rules** (how Mist elites telegraph Tank/Healer/Conduit stances and how players counter them).
 - **Architect the Unity Data Schema:** ScriptableObjects for `PowerSet`, `Ability`, `WeaponKit`, `StatusEffect`, and `EnemyArchetype`, plus FishNet networking boundaries so AI coding sessions stay clean and modular.
-- **Exit Gate:** A crisp, unambiguous Systems & Ability Spec ready to code directly into Unity.
+
+- **Exit Gate:** A cohesive World Bible & URP Art Style Guide plus an unambiguous Systems & Ability Spec ready to code directly into Unity.
 
 ### Phase 1 — Combat Sandbox & 4-Player Co-op Prototype *(Greybox — "Is it fun?")*
 - Build the **3rd-person action-hybrid controller**: movement, camera, dodge roll (i-frames), lock-on / tab-target, 6-ability hotbar, Health + **Radiance** bars, and DPS ↔ Support stance toggle.
