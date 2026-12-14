@@ -11,7 +11,40 @@ Source renders were generated Dec 13, 2026 and approved by JT in full
 **no characters** (standing ruling: no character image generation until JT says
 so; all proper names remain placeholders pending JT's naming pass).
 
-## Rendering style — performance-first (PvP)
+## Rendering style — "Prism Cel" (name adopted by JT, Dec 13, 2026)
+
+Performance-first (PvP). The explorations (R07–R17) are LAYERS with assigned
+jobs inside Prism Cel, not competing styles: kaleidoscope = the pattern motif,
+stained glass = Covenant architecture/surfaces, ink line work = UI/maps only.
+
+**JT's rulings on the blend tests (Dec 13, 2026, voice call):**
+- R26–R28 (the blend tests) feel OFF — not adopted. R01–R06 remain the best set.
+- **R01 preferred WITHOUT the rainbow** — the rainbow floor strip / rainbow wash
+  is too much. Prismatic colour stays restrained; white-gold light dominates.
+  (The blend renders leaned hard into rainbow + bright anime wash — that's the
+  "off" feeling.)
+- **Stained glass (from R07): APPROVED as a place-based layer** — some places
+  have stained glass; it is not everywhere.
+- **Mist corruption = BLACK INK (from R09 Ink Duel)** — inky black corruption
+  tendrils/stains. Approved.
+- **R08's glitch direction: REJECTED** — reads as cybernetic sci-fi, wrong
+  world. No glitch/digital effects anywhere.
+- **R10 (The Reclaiming): REJECTED outright** — JT disliked everything about it.
+- **R09 (Ink Duel) is THE power-system look reference (JT, Dec 13, 2026):**
+  every power — sword, arrows, any weapon, or pure magic, light side or dark
+  side — looks like R09's clash: fluid light with sparks coming off it, almost
+  liquid but made of light. Core colour is **white-yellow-gold**; a class gets
+  only small accent splashes of its own colour for flair, never a rainbow wash.
+  The Mist side carries the black-ink corruption in/around the same fluid
+  light.
+- **Correction (JT, Dec 13, 2026, on the R29–R40 swarm): MAINLY light, a
+  LITTLE water-like fluidity.** Several swarm renders read too WATERY —
+  droplets, dripping, splashing, molten pours are too much. The substance is
+  LIGHT: white-hot incandescent core, bloom/glow halo, radiating rays,
+  crackling energy edges, sparks as sharp shards and streaks. Keep a little
+  fluid grace in the motion — ribbons and streams of light that flow and curl
+  like water — but light leads, water only flavours the movement. **JT's ratio:
+  70% light / 30% water.**
 
 - Stylised cel-shaded look in Unity URP; flat, clean surfaces; low overdraw.
 - **Lighting is the hero.** Storytelling is done by light, not texture detail.
