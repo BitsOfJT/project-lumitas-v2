@@ -89,3 +89,7 @@ candidate extra, not committed scope.
 - No plant/thorn/nature theming.
 - Chest cores stay geometric, never heart-shaped.
 - Performance and PvP readability outrank beauty at every step.
+
+## The Emanation Law (JT, Dec 15, 2026)
+
+Abilities come FROM the player. Every power — light or mist — comes out of the Drifter's own body: a shield is hard light, stone, or mist projected from the player's hands, arms, and core, an extension of the person. The player is never inside a machine, mech, vehicle, or giant construct, and abilities are never separate physical objects or furniture. The Drifter is always the visible source and subject of their power; constructs in renders and in game must read as projections streaming from the body, not things the player carries, holds, or sits inside. (This law killed two Reliquary passes: a quadruped mech-box, then giant physical doors.)
