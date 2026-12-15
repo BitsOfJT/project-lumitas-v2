@@ -49,6 +49,35 @@ JT could not decide and parked it — **all four finalists stay on the table**:
 Not shortlisted: the anime cel (var1) and the flat version (rejected).
 The original concept remains the base reference under all four.
 
+**Role colour law (JT, Dec 15, 2026):** GOLD is the universal base for every
+class — the family through-line. On top of gold, each class's POWERS carry a
+role accent so a player reads the class the instant they see an attack or
+effect: **Tank = blue, Healer = red, Conduit = green.** The accent follows the
+power set's class, NOT the spec: any class can spec DPS, and a Tank power set
+specced DPS still flashes blue (sword-and-shield example is JT's own), Healer
+DPS still red, Conduit DPS still green. **Mist variants** swap the base to the
+purple-black ink scheme but keep a hint of the same role colour: Mist Tank =
+ink + blue, Mist Healer = ink + red, Mist Conduit = ink + green (green
+replaces the gold/yellow there). **Manga exception (JT, Dec 15, 2026):** even
+in the black-and-white manga style, the role accent colour still shows — it
+is the ONLY colour in the image, carried on the powers/effects (blue seams
+for Tank, red embers for Healer, green lattice for Conduit), so class
+readability survives Manga Mode. This supersedes JT's earlier half-formed
+"hint of green for heal" sketch from the same call — green is Conduit's.
+
+**Role silhouette rule (JT, Dec 15, 2026):** robes belong to HEALERS only.
+The first Conduit design read too robe-like (long flowing cloth) and JT
+called it: Conduits get a fitted, structured silhouette — tailored layered
+gear, short asymmetric cloak panels, movement-ready — with the lattice veil
+as their signature. Tanks = armour, Healers = robes, Conduits = fitted +
+veil. Silhouettes must differ at a glance, at isometric distance.
+
+**Standing production rule (JT, Dec 15, 2026):** until the style is picked,
+every character design (and similar art request) is produced as a variant in
+EACH of the four contenders — game cel, watercolor cel, ink graphic novel,
+manga — same design, four renderings, so JT compares styles on identical
+content.
+
 **Feature idea (JT's, Dec 15, 2026): a "Manga Mode" graphics setting** —
 a settings toggle that strips color and renders the game in the manga
 look (desaturate + screentone + ink edges as a post-process). Parked as a
