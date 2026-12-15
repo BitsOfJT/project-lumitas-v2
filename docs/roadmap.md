@@ -11,6 +11,9 @@ Detail comes later, phase by phase. Design seed: `docs/combat-notes.md`.
   Steam. Decide by prototyping, not by debate.
 - Project skeleton in this repo; isometric camera; basic movement on a flat
   test arena.
+- **Camera (JT ruling, Dec 15, 2026):** the isometric camera orbits a full
+  360° and zooms — out for tactics, in close to admire the character and
+  gear. Prototype the feel here; polish lands with Phase 1 movement.
 - **Done when:** a character moves around an empty arena and it feels right.
 
 ## Phase 1 — The Combat Core (the heart of the game)
@@ -26,6 +29,12 @@ Detail comes later, phase by phase. Design seed: `docs/combat-notes.md`.
 
 - Networking basics; 1v1 first, then 3v3.
 - Normalized stats in the arena — skill and reads win, not gear.
+- **Controller support (JT, Dec 15, 2026 — scheduled here, not earlier):**
+  gamepad bound to the same input actions as mouse + keyboard (left stick
+  move, right stick camera, buttons for the counter triangle). The real
+  work is aiming feel: mouse aims at a ground point, stick aims by
+  direction — solve with directional attacks + soft lock-on, and judge it
+  in the Phase 2 playtests.
 - **Done when:** two humans can fight a full 3v3 where counters work over
   the network exactly like they do against the bot.
 

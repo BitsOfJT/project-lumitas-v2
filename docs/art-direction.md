@@ -33,19 +33,26 @@ lush and pretty, like key art — built from cheaper assets underneath.
 - The 82 V1 renders remain the art bible; the first arena concept is the
   V2 look target.
 
-## Style candidates — OPEN, JT revisits later (Dec 15, 2026)
+## Style candidates — UPDATED by JT, Dec 15, 2026
 
 From the variation swarm on the first arena concept (all in `concepts/`).
-JT could not decide and parked it — **all four finalists stay on the table**:
 
 1. **Game cel** (var3) — clean modern game-render cel; closest to the
-   original concept, most literally "what the game would look like."
-2. **Watercolor cel** (var4) — pigment washes, paper texture; prettiest,
-   softest; readability in fast fights is the open question.
+   original concept, most literally "what the game would look like." JT's
+   read: **the best fit for the game — but too bland on its own.**
+2. **Ink-cel hybrid** (NEW, JT Dec 15, 2026) — game cel as the base with
+   ink graphic novel attributes folded in: bold black ink linework and
+   contour hatching, a higher contrast range (deeper blacks, brighter
+   highlights), ink-textured shadow edges. Built to fix game cel's
+   blandness while keeping its game-readability. **Takes the watercolor
+   slot** in the four-style production rule.
 3. **Ink graphic novel** (var2) — heavy ink hatching, halftones, splash-page
    drama; moodiest of the color options.
 4. **Manga** (var5) — full black-and-white panel look; JT likes it a lot.
 
+**CUT (JT, Dec 15, 2026): watercolor cel** — "really pretty, but it's not
+going to fit the game style." Its renders stay on disk as reference; no new
+watercolor work, and the hybrid renders replace its slot everywhere.
 Not shortlisted: the anime cel (var1) and the flat version (rejected).
 The original concept remains the base reference under all four.
 
@@ -72,11 +79,12 @@ gear, short asymmetric cloak panels, movement-ready — with the lattice veil
 as their signature. Tanks = armour, Healers = robes, Conduits = fitted +
 veil. Silhouettes must differ at a glance, at isometric distance.
 
-**Standing production rule (JT, Dec 15, 2026):** until the style is picked,
-every character design (and similar art request) is produced as a variant in
-EACH of the four contenders — game cel, watercolor cel, ink graphic novel,
-manga — same design, four renderings, so JT compares styles on identical
-content.
+**Standing production rule (JT, Dec 15, 2026; style set updated same day):**
+until the style is picked, every character design (and similar art request)
+is produced as a variant in EACH of the four contenders — game cel,
+**ink-cel hybrid**, ink graphic novel, manga — same design, four renderings,
+so JT compares styles on identical content. (Watercolor cel held this slot
+until JT cut it Dec 15, 2026.)
 
 **Feature idea (JT's, Dec 15, 2026): a "Manga Mode" graphics setting** —
 a settings toggle that strips color and renders the game in the manga
