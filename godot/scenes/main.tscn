@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/arena_builder.gd" id="2_arena"]
+[ext_resource type="Script" path="res://scripts/iso_camera.gd" id="3_cam"]
+[ext_resource type="PackedScene" path="res://scenes/characters/tank.tscn" id="4_tank"]
+[ext_resource type="PackedScene" path="res://scenes/characters/healer.tscn" id="5_healer"]
+[ext_resource type="PackedScene" path="res://scenes/characters/conduit.tscn" id="6_conduit"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_airy"]
+sky_top_color = Color(0.44, 0.67, 0.88, 1)
+sky_horizon_color = Color(0.84, 0.88, 0.90, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.56, 0.65, 0.74, 1)
+ground_horizon_color = Color(0.76, 0.82, 0.86, 1)
+sun_angle_max = 22.0
+sun_curve = 0.18
+
+[sub_resource type="Sky" id="Sky_airy"]
+sky_material = SubResource("ProceduralSkyMaterial_airy")
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 2
+sky = SubResource("Sky_airy")
+ambient_light_source = 3
+ambient_light_color = Color(0.95, 0.91, 0.83, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.36
+tonemap_mode = 2
+tonemap_exposure = 0.9
+glow_enabled = true
+glow_intensity = 0.38
+glow_strength = 0.72
+glow_bloom = 0.10
+glow_hdr_threshold = 1.55
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="SunKeyLight" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 26, 0)
+rotation = Vector3(-0.92, 0.52, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.12
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.2
+shadow_opacity = 0.58
+directional_shadow_max_distance = 120.0
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("2_arena")
+arena_radius = 30.0
+wall_segments = 60
+
+[node name="Tank" parent="." instance=ExtResource("4_tank")]
+position = Vector3(0, 0, 0)
+arena_limit = 28.5
+camera_path = NodePath("../IsoCamera")
+
+[node name="Healer" parent="." instance=ExtResource("5_healer")]
+position = Vector3(-2.55, 0, 2.05)
+rotation = Vector3(0, -2.3561945, 0)
+
+[node name="Conduit" parent="." instance=ExtResource("6_conduit")]
+position = Vector3(2.05, 0, -2.55)
+rotation = Vector3(0, -2.3561945, 0)
+
+[node name="IsoCamera" type="Camera3D" parent="."]
+current = true
+fov = 44.0
+far = 260.0
+script = ExtResource("3_cam")
+target_path = NodePath("../Tank")
+default_yaw_deg = 45.0
+pitch_deg = 49.0
+admire_pitch_deg = 22.0
+admire_blend_start = 10.5
+default_distance = 18.0
+min_distance = 3.5
+max_distance = 86.0
+look_at_height = 0.95

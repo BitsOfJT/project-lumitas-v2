@@ -1,0 +1,303 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/character_idle.gd" id="1_idle"]
+[ext_resource type="Script" path="res://scripts/octahedron_core.gd" id="2_core"]
+[ext_resource type="Shader" path="res://shaders/cel_toon.gdshader" id="3_cel"]
+[ext_resource type="Shader" path="res://shaders/ink_outline.gdshader" id="4_outline"]
+[ext_resource type="Shader" path="res://shaders/lattice_veil.gdshader" id="5_veil"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+render_priority = 0
+shader = ExtResource("4_outline")
+shader_parameter/outline_color = Color(0.14, 0.1, 0.07, 1)
+shader_parameter/outline_width = 0.013
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gold_primary"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_outline")
+shader = ExtResource("3_cel")
+shader_parameter/base_color = Color(0.83, 0.62, 0.19, 1)
+shader_parameter/shadow_color = Color(0.43, 0.28, 0.08, 1)
+shader_parameter/highlight_color = Color(0.96, 0.86, 0.54, 1)
+shader_parameter/rim_color = Color(0.98, 0.85, 0.5, 1)
+shader_parameter/rim_strength = 0.26
+shader_parameter/rim_power = 3.6
+shader_parameter/specular_strength = 0.22
+shader_parameter/specular_threshold = 0.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gold_burnished"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_outline")
+shader = ExtResource("3_cel")
+shader_parameter/base_color = Color(0.58, 0.4, 0.14, 1)
+shader_parameter/shadow_color = Color(0.28, 0.17, 0.06, 1)
+shader_parameter/highlight_color = Color(0.8, 0.64, 0.32, 1)
+shader_parameter/rim_color = Color(0.88, 0.72, 0.38, 1)
+shader_parameter/rim_strength = 0.22
+shader_parameter/rim_power = 3.6
+shader_parameter/specular_strength = 0.18
+shader_parameter/specular_threshold = 0.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gold_light"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_outline")
+shader = ExtResource("3_cel")
+shader_parameter/base_color = Color(0.9, 0.75, 0.36, 1)
+shader_parameter/shadow_color = Color(0.52, 0.38, 0.15, 1)
+shader_parameter/highlight_color = Color(0.98, 0.92, 0.7, 1)
+shader_parameter/rim_color = Color(1, 0.89, 0.6, 1)
+shader_parameter/rim_strength = 0.24
+shader_parameter/rim_power = 3.6
+shader_parameter/specular_strength = 0.22
+shader_parameter/specular_threshold = 0.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lattice_veil"]
+render_priority = 1
+shader = ExtResource("5_veil")
+shader_parameter/thread_color = Color(0.68, 0.5, 0.16, 1)
+shader_parameter/accent_color = Color(0.14, 0.76, 0.38, 1)
+shader_parameter/veil_tint = Color(0.32, 0.54, 0.42, 1)
+shader_parameter/grid_scale = 7.5
+shader_parameter/line_width = 0.13
+shader_parameter/fill_alpha = 0.26
+shader_parameter/thread_alpha = 0.94
+shader_parameter/emission_strength = 0.42
+
+[sub_resource type="BoxMesh" id="BoxMesh_boot"]
+size = Vector3(0.13, 0.105, 0.24)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_shin"]
+radius = 0.068
+height = 0.44
+radial_segments = 14
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_thigh"]
+radius = 0.082
+height = 0.44
+radial_segments = 14
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_hip"]
+radius = 0.145
+height = 0.25
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_belt"]
+top_radius = 0.156
+bottom_radius = 0.156
+height = 0.06
+radial_segments = 18
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_torso"]
+radius = 0.165
+height = 0.56
+radial_segments = 18
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_chest_frame"]
+size = Vector3(0.23, 0.22, 0.055)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_collar"]
+top_radius = 0.095
+bottom_radius = 0.135
+height = 0.11
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="SphereMesh_shoulder"]
+radius = 0.082
+height = 0.16
+radial_segments = 14
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_veil_clasp"]
+size = Vector3(0.14, 0.075, 0.14)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_upper_arm"]
+radius = 0.06
+height = 0.32
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_forearm"]
+radius = 0.054
+height = 0.30
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_hand"]
+radius = 0.054
+height = 0.108
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+top_radius = 0.055
+bottom_radius = 0.065
+height = 0.11
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.13
+height = 0.285
+radial_segments = 18
+rings = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_circlet"]
+top_radius = 0.128
+bottom_radius = 0.128
+height = 0.036
+radial_segments = 18
+
+[sub_resource type="QuadMesh" id="QuadMesh_veil_main"]
+size = Vector2(0.46, 1.10)
+
+[node name="Conduit" type="Node3D"]
+script = ExtResource("1_idle")
+bob_amplitude = 0.024
+breathe_scale_y = 0.015
+breathe_scale_xz = 0.007
+cycle_speed = 2.15
+phase_offset = 4.2
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="LeftBoot" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.125, 0.052, -0.02)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("BoxMesh_boot")
+
+[node name="RightBoot" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.125, 0.052, -0.02)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("BoxMesh_boot")
+
+[node name="LeftShin" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.125, 0.29, 0)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CapsuleMesh_shin")
+
+[node name="RightShin" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.125, 0.29, 0)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CapsuleMesh_shin")
+
+[node name="LeftThigh" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.12, 0.68, 0)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CapsuleMesh_thigh")
+
+[node name="RightThigh" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.12, 0.68, 0)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CapsuleMesh_thigh")
+
+[node name="Hip" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.90, 0)
+scale = Vector3(1.04, 1, 0.82)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CapsuleMesh_hip")
+
+[node name="WaistBelt" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.945, 0)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("CylinderMesh_belt")
+
+[node name="Torso" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.20, 0)
+scale = Vector3(1.02, 1, 0.78)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CapsuleMesh_torso")
+
+[node name="ChestFrame" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.22, -0.125)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("BoxMesh_chest_frame")
+
+[node name="HighCollar" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.44, 0)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("CylinderMesh_collar")
+
+[node name="LeftShoulder" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.225, 1.37, 0)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("SphereMesh_shoulder")
+
+[node name="RightShoulder" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.225, 1.37, 0)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("SphereMesh_shoulder")
+
+[node name="VeilShoulderClasp" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.24, 1.43, 0.01)
+rotation = Vector3(0, 0, -0.2)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("BoxMesh_veil_clasp")
+
+[node name="LeftUpperArm" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.245, 1.18, 0)
+rotation = Vector3(0, 0, -0.09)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CapsuleMesh_upper_arm")
+
+[node name="RightUpperArm" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.245, 1.18, 0)
+rotation = Vector3(0, 0, 0.09)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CapsuleMesh_upper_arm")
+
+[node name="LeftForearm" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.26, 0.90, -0.03)
+rotation = Vector3(0.16, 0, -0.04)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CapsuleMesh_forearm")
+
+[node name="RightForearm" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.26, 0.90, -0.03)
+rotation = Vector3(0.16, 0, 0.04)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CapsuleMesh_forearm")
+
+[node name="LeftHand" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.26, 0.75, -0.055)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="RightHand" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.26, 0.75, -0.055)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="Neck" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.495, 0)
+material_override = SubResource("ShaderMaterial_gold_burnished")
+mesh = SubResource("CylinderMesh_neck")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.645, 0)
+scale = Vector3(0.92, 1.06, 1)
+material_override = SubResource("ShaderMaterial_gold_light")
+mesh = SubResource("SphereMesh_head")
+
+[node name="Circlet" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.71, 0)
+material_override = SubResource("ShaderMaterial_gold_primary")
+mesh = SubResource("CylinderMesh_circlet")
+
+[node name="LatticeVeilMain" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.35, 1.15, 0.05)
+rotation = Vector3(0.06, -0.35, -0.14)
+material_override = SubResource("ShaderMaterial_lattice_veil")
+mesh = SubResource("QuadMesh_veil_main")
+
+[node name="ChestCore" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.22, -0.195)
+script = ExtResource("2_core")
+core_color = Color(0.14, 0.78, 0.38, 1)
+emission_strength = 1.45
+radius = 0.118
+half_height = 0.172
+spin_speed = 1.35
+phase_offset = 3.6
