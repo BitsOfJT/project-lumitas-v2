@@ -13,11 +13,30 @@ uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_strength : hint_range(0.0, 6.0) = 0.0;
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 
+uniform bool use_albedo_texture = false;
+uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 shadow_tint : source_color = vec4(0.54, 0.44, 0.36, 1.0);
+uniform vec4 highlight_tint : source_color = vec4(1.18, 1.12, 1.02, 1.0);
+uniform bool use_emission_texture = false;
+uniform sampler2D emission_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool use_normal_map = false;
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float normal_depth : hint_range(0.0, 2.0) = 1.0;
+uniform float cel_band_mid : hint_range(0.0, 0.9) = 0.21;
+uniform float cel_band_hi : hint_range(0.1, 0.99) = 0.69;
+uniform float cel_softness : hint_range(0.005, 0.2) = 0.03;
+
 void fragment() {
-	ALBEDO = mix(base_color.rgb, vec3(1.0, 0.96, 0.82), hit_flash);
+	vec3 surf_col = use_albedo_texture ? (texture(albedo_texture, UV).rgb * base_color.rgb) : base_color.rgb;
+	ALBEDO = mix(surf_col, vec3(1.0, 0.96, 0.82), hit_flash);
 	ROUGHNESS = 0.52;
 	METALLIC = 0.0;
-	EMISSION = emission_color.rgb * emission_strength + vec3(1.0, 0.92, 0.72) * (hit_flash * 0.85);
+	if (use_normal_map) {
+		NORMAL_MAP = texture(normal_texture, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_depth;
+	}
+	vec3 emiss_mask = use_emission_texture ? texture(emission_texture, UV).rgb : vec3(1.0);
+	EMISSION = emission_color.rgb * emiss_mask * emission_strength + vec3(1.0, 0.92, 0.72) * (hit_flash * 0.85);
 }
 
 void light() {
@@ -25,11 +44,18 @@ void light() {
 	float lit = clamp(ndotl, 0.0, 1.0) * ATTENUATION;
 
 	// 3-band stylized cel shading: shadow, midtone, highlight
-	float band_mid = smoothstep(0.18, 0.24, lit);
-	float band_hi = smoothstep(0.66, 0.72, lit);
+	float band_mid = smoothstep(cel_band_mid - cel_softness, cel_band_mid + cel_softness, lit);
+	float band_hi = smoothstep(cel_band_hi - cel_softness, cel_band_hi + cel_softness, lit);
 
-	vec3 shade = mix(shadow_color.rgb, base_color.rgb, band_mid);
-	shade = mix(shade, highlight_color.rgb, band_hi * 0.38);
+	vec3 shade;
+	if (use_albedo_texture) {
+		vec3 lit_shadow = ALBEDO * shadow_tint.rgb;
+		vec3 lit_hi = min(ALBEDO * highlight_tint.rgb, vec3(1.0));
+		shade = mix(mix(lit_shadow, ALBEDO, band_mid), lit_hi, band_hi * 0.38);
+	} else {
+		shade = mix(shadow_color.rgb, base_color.rgb, band_mid);
+		shade = mix(shade, highlight_color.rgb, band_hi * 0.38);
+	}
 
 	// Crisp cel specular glint
 	vec3 half_vec = normalize(LIGHT + VIEW);

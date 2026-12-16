@@ -5,6 +5,9 @@
 [ext_resource type="Shader" path="res://shaders/cel_toon.gdshader" id="3_cel"]
 [ext_resource type="Shader" path="res://shaders/ink_outline.gdshader" id="4_outline"]
 [ext_resource type="Shader" path="res://shaders/lattice_veil.gdshader" id="5_veil"]
+[ext_resource type="Script" path="res://scripts/character_rig_adapter.gd" id="6_rig"]
+[ext_resource type="PackedScene" path="res://assets/characters/conduit/conduit.glb" id="7_rig_model"]
+[ext_resource type="Texture2D" path="res://assets/characters/conduit/conduit_lumitas_albedo.png" id="8_lumitas_tex"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
 render_priority = 0
@@ -301,3 +304,18 @@ radius = 0.118
 half_height = 0.172
 spin_speed = 1.35
 phase_offset = 3.6
+
+[node name="RigAdapter" type="Node" parent="."]
+script = ExtResource("6_rig")
+rigged_model_scene = ExtResource("7_rig_model")
+visual_root_path = NodePath("../VisualRoot")
+hidden_mesh_names = PackedStringArray("Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable", "Rogue_Cape")
+target_height = 1.8
+model_yaw_offset_deg = 180.0
+albedo_texture_override = ExtResource("8_lumitas_tex")
+role_accent_color = Color(0.14, 0.78, 0.38, 1)
+chest_core_path = NodePath("../VisualRoot/ChestCore")
+chest_core_offset = Vector3(0, 0.04, 0.35)
+veil_node_path = NodePath("../VisualRoot/LatticeVeilMain")
+veil_offset = Vector3(-0.34, -0.05, -0.18)
+veil_rotation_deg = Vector3(6, 160, 10)

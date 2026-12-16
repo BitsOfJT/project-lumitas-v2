@@ -29,6 +29,7 @@ const OUTLINE_SHADER := preload("res://shaders/ink_outline.gdshader")
 @export var bob_amplitude: float = 0.018
 @export var bob_speed: float = 2.6
 @export var phase_offset: float = 0.0
+@export var bob_enabled: bool = true
 
 var _base_y: float = 0.0
 var _time: float = 0.0
@@ -39,12 +40,18 @@ func _ready() -> void:
 	_rebuild_core()
 
 
+func set_base_position(pos: Vector3) -> void:
+	position = pos
+	_base_y = pos.y
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_time += delta
 	rotation.y = phase_offset + _time * spin_speed
-	position.y = _base_y + sin(_time * bob_speed + phase_offset) * bob_amplitude
+	if bob_enabled:
+		position.y = _base_y + sin(_time * bob_speed + phase_offset) * bob_amplitude
 
 
 func _rebuild_core() -> void:

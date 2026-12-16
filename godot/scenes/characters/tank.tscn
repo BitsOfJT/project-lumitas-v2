@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/octahedron_core.gd" id="2_core"]
 [ext_resource type="Shader" path="res://shaders/cel_toon.gdshader" id="3_cel"]
 [ext_resource type="Shader" path="res://shaders/ink_outline.gdshader" id="4_outline"]
+[ext_resource type="Script" path="res://scripts/character_rig_adapter.gd" id="5_rig"]
+[ext_resource type="PackedScene" path="res://assets/characters/tank/tank.glb" id="6_rig_model"]
+[ext_resource type="Texture2D" path="res://assets/characters/tank/tank_lumitas_albedo.png" id="7_lumitas_tex"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.46
@@ -375,3 +378,15 @@ radius = 0.125
 half_height = 0.18
 spin_speed = 1.2
 phase_offset = 0.0
+
+[node name="RigAdapter" type="Node" parent="."]
+script = ExtResource("5_rig")
+rigged_model_scene = ExtResource("6_rig_model")
+visual_root_path = NodePath("../VisualRoot")
+hidden_mesh_names = PackedStringArray("1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Round_Shield", "Spike_Shield", "2H_Sword", "Knight_Cape")
+target_height = 1.86
+model_yaw_offset_deg = 180.0
+albedo_texture_override = ExtResource("7_lumitas_tex")
+role_accent_color = Color(0.247, 0.663, 0.961, 1)
+chest_core_path = NodePath("../VisualRoot/ChestCore")
+chest_core_offset = Vector3(0, 0.04, 0.34)

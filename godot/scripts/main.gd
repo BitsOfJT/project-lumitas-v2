@@ -59,6 +59,22 @@ func _run_headless_smoke() -> void:
 		get_tree().quit(1)
 		return
 
+	if not _verify_character_rig("Tank", tank, false):
+		get_tree().quit(1)
+		return
+	if not _verify_character_rig("Healer", healer, false):
+		get_tree().quit(1)
+		return
+	if not _verify_character_rig("Conduit", conduit, true):
+		get_tree().quit(1)
+		return
+
+	for combat_action in ["Attack", "Block", "BlockBreak", "Lunge", "Cast"]:
+		if not tank.play_combat_action(combat_action):
+			push_error("Tank failed to trigger combat action '%s'" % combat_action)
+			get_tree().quit(1)
+			return
+
 	print(
 		"SMOKE_OK tank=%s healer=%s conduit=%s yaw=%.1f zoom=[%.1f,%.1f] pitch_admire=%.1f pitch_far=%.1f cam_rel_dot=%.4f"
 		% [
@@ -74,6 +90,55 @@ func _run_headless_smoke() -> void:
 		]
 	)
 	get_tree().quit(0)
+
+
+func _verify_character_rig(label: String, char_node: Node3D, require_veil: bool) -> bool:
+	var adapter := char_node.get_node_or_null("RigAdapter") as CharacterRigAdapter
+	if adapter == null or not adapter.is_rig_active():
+		push_error("%s RigAdapter missing or inactive" % label)
+		return false
+
+	var skel := adapter.get_skeleton()
+	if skel == null or skel.get_bone_count() <= 0:
+		push_error("%s missing Skeleton3D or zero bones" % label)
+		return false
+
+	var req_sockets := ["ChestCoreSocket", "RightHandSocket", "LeftHandSocket", "HeadSocket"]
+	if require_veil:
+		req_sockets.append("VeilSocket")
+	for sock_name in req_sockets:
+		if adapter.get_socket(sock_name) == null:
+			push_error("%s missing BoneAttachment3D socket '%s'" % [label, sock_name])
+			return false
+
+	var anims := adapter.get_resolved_animations()
+	if not anims.has("idle") or not anims.has("run"):
+		push_error("%s missing required locomotion clips (resolved=%s)" % [label, str(anims)])
+		return false
+
+	var chest_sock := adapter.get_socket("ChestCoreSocket")
+	var core := chest_sock.get_node_or_null("ChestCore") as Node3D
+	if core == null:
+		push_error("%s ChestCore not reparented under ChestCoreSocket" % label)
+		return false
+
+	var core_rel := core.global_position - char_node.global_position
+	if core_rel.y < 0.65 or core_rel.y > 1.45:
+		push_error("%s ChestCore height out of range: core_rel=%s" % [label, str(core_rel)])
+		return false
+
+	print(
+		"RIG_OK %s bones=%d idle=%s run=%s core_rel=%s sockets=%s"
+		% [
+			label,
+			skel.get_bone_count(),
+			str(anims.get("idle", "")),
+			str(anims.get("run", "")),
+			str(core_rel),
+			str(adapter.get_socket_names()),
+		]
+	)
+	return true
 
 
 func _run_screenshot_capture() -> void:

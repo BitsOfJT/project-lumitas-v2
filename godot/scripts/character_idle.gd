@@ -9,17 +9,22 @@ class_name CharacterIdle
 @export var phase_offset: float = 0.0
 
 var _visual_root: Node3D
+var _rig_adapter: CharacterRigAdapter
 var _base_pos: Vector3 = Vector3.ZERO
 var _time: float = 0.0
 
 
 func _ready() -> void:
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
+	_rig_adapter = get_node_or_null("RigAdapter") as CharacterRigAdapter
 	if _visual_root != null:
 		_base_pos = _visual_root.position
 
 
 func _process(delta: float) -> void:
+	if _rig_adapter != null and _rig_adapter.is_rig_active():
+		_rig_adapter.update_locomotion(0.0, delta)
+		return
 	if _visual_root == null:
 		return
 	_time += delta
