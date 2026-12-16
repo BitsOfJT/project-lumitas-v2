@@ -8,6 +8,11 @@ feature lists. (Research briefs: `research/engine-ue5.md`,
 **Narrowed by JT (Dec 15, 2026 ~13:12 CST): Unity vs Godot only, for now.**
 UE5 is parked — not rejected, just out of this round.
 
+**ON HOLD (JT, Dec 15, 2026 voice call):** pause the bake-off until more
+art direction is settled and some real models are built — comparing
+engines on capsule stand-ins is close to pointless until there is
+something real to test. Unity Hub sign-in can wait with it.
+
 ## The slice (identical in all three)
 
 - The circular isometric arena from the concept art: kaleidoscope-pattern
@@ -52,8 +57,9 @@ gate: a character moving around the arena *and it feels right*.
 
 | Measure | Unity 6 | Godot 4.8 |
 |---|---|---|
-| FPS (30 mobs, moving) | — | ~60–61 (vsync-capped @720p, 4× MSAA, 4096 shadow map) |
-| Frame time | — | ~16.2–16.8 ms avg (at the 60 Hz cap; true ceiling untested) |
+| FPS (30 mobs, moving) | — | ~60–61 presented (macOS paces Metal to 60 Hz regardless of vsync setting — see benchmark note) |
+| Uncapped ceiling (Dec 15 benchmark, `BENCH.md`) | — | **598 FPS @ 30 mobs · 545 @ 60 · 496 @ 100** (avg frame 1.67 / 1.84 / 2.02 ms; p95 2.60 / 2.69 / 3.37 ms) |
+| Frame time | — | GPU-bound and flat (+9% GPU time from 30→100 mobs); only scaling cost is the GDScript O(N²) mob-separation loop — a spatial hash fixes it if counts climb |
 | Hours to look-match | — | First-pass cel look inside a ~7 min agent build; polish TBD |
 | Editor launch / iterate | — | 127 MB app; warm launch + captures ~4–5 s; all files plain text |
 | Clean build time / size | — | Project 3.0 MB total; no export build measured yet |
@@ -61,10 +67,28 @@ gate: a character moving around the arena *and it feels right*.
 
 ## Status (Dec 15, 2026)
 
+- **BAKE-OFF ON HOLD (JT's call, Dec 15, 2026 ~15:41 CST).** Paused until
+  the art direction is firmer and real character models are being built —
+  benchmarking capsule stand-ins is close to pointless for the engine pick.
+  Nothing is cancelled: the Godot slice, benchmark, and camera work stand
+  as data points, and the Unity slice + final pick resume once there's
+  real art to judge. Work order now: art direction → models → bake-off.
+
 - **Godot: BUILT.** Godot 4.8 stable, `~/LUMITAS-Dev/bakeoff-godot/` on JT's
   Mac; full report + 3 verified screenshots in `~/workspace/lumitas-v2/bakeoff/godot/`.
   Zero errors headless and on Metal. Capsule stand-ins, first-pass shaders —
   a feel/look testbed, not final art.
+- **Godot camera ruling IMPLEMENTED (Dec 15, 2026):** full 360° orbit
+  (right-drag / Q-E) + wheel zoom (~5–38 units), camera-relative movement,
+  verified in screenshots 4–5 in the same folder.
+- **Godot uncapped benchmark DONE (Dec 15, 2026):** full report in
+  `bakeoff/godot/BENCH.md`. Headline: the renderer has enormous headroom on
+  the M4; mob-count scaling is a CPU-script cost, not a GPU limit.
+  **Caveat (JT, Dec 15, 2026):** the benchmark ran capsule stand-ins with
+  one shared material — no designed character assets, no skinning/animation,
+  no powers or VFX, no networking. It measures the ceiling and the scaling
+  shape, NOT final-fidelity performance; real numbers come from a
+  re-benchmark once a rigged character and a few powers exist (Phase 0/1).
 - **Unity:** installed (6000.3.10f1) but no license — needs JT's Unity ID
   sign-in + free Personal activation in Unity Hub before a project opens.
 - **UE5: PARKED** by JT Dec 15, 2026 (this round is Unity vs Godot).

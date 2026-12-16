@@ -31,6 +31,16 @@ selection matter before a single button is pressed.
   Healer, Healer beats Tank.** V2's roles (Tank / Healer / Conduit) map onto
   this triangle — exact counter relationships are ours to tune, but the
   triangle itself is the point.
+- **DPS sits outside the triangle (JT's ruling, Dec 15, 2026).** Every set
+  has a DPS stance; a player in DPS stance is **neutral against all three
+  roles** — no passive buff against any of them, and no passive debuff
+  against any of them. The triangle governs role-vs-role only; DPS trades
+  the triangle's edges for raw damage.
+- **The triangle is an edge, not a verdict (JT's clarification, Dec 15,
+  2026).** "Beats" is shorthand only: each leg grants a *slight advantage*
+  over the next role, never an auto-win — a Tank can still beat a Healer
+  on skill. Design and UI language should say "advantage," not "beats,"
+  wherever the player sees it.
 
 ### Layer 2 — Weapon combat rock-paper-scissors
 
@@ -44,6 +54,17 @@ and wrapped around them is a second counter triangle:
 - **Interrupt / lunge** (the third leg that completes DCUO's triangle) —
   lunging at someone mid block-break or ranged attack interrupts them and
   puts them on the ground. Interrupt beats block break.
+
+**Block breakers are class-signed, shockwave-shared (JT, Dec 15, 2026).**
+Each class has exactly ONE block breaker, with a distinct animation per
+class but the same shockwave effect, so no matter the class, seeing that
+shockwave tells you it's a block breaker and you have your window to
+counter it (lunge/combo):
+
+- **Tank:** a giant foot stomp — ground shockwave. Big, bruiser read.
+- **Healer:** both hands thrust out — shockwave from the hands.
+- **Conduit:** a spin into a dagger throw; the shockwave fires after the
+  dagger releases. The spin is the tell.
 
 So at every moment in a fight both players are asking: is he going to combo,
 block, or break? Reading wrong gets you stunned; reading right is the win

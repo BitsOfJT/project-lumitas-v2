@@ -1,5 +1,33 @@
 # Weapons — Launch Roster Synthesis (Project Lumitas V2)
 
+## JT's direction (Dec 15, 2026 — supersedes the committee roster below)
+
+JT's working model, replacing the class-agnostic committee roster:
+**weapons are class-specific, 2–3 per class**, and some weapons can share
+one moveset as different looks (skins with identical attacks).
+
+- **Tank:** Sword & Shield (the obvious pick); Greatsword; Warhammer /
+  Battle Axe — possibly one moveset with two looks.
+- **Healer:** Staff (the obvious pick); Bow; Wand & Book (wand and tome).
+- **Conduit (blend of the other two):** Dual Wield — a family, not one
+  weapon: dual daggers / dual swords / dual katanas sharing one moveset
+  as different looks; Dual Crossbows; One-Hand weapon.
+
+**DPS weapon ruling (JT, Dec 15, 2026 voice call):** DPS is a stance, not
+a weapon pool. Weapons belong to the power set — a Tank who switches to
+DPS stance keeps the Tank weapons (Sword & Shield, Greatsword,
+Warhammer/Axe), and the same logic applies to Healer and Conduit (the
+DCUO model). There is no separate DPS-only weapon set.
+**Martial arts** (bare hands/feet for every class, since everyone has
+hands and feet) was floated by JT in the same call — not decided.
+
+Still to settle inside this model: each weapon's triangle legs (best/worst
+at block / block break / lunge), ranges, and which weapons share movesets.
+The committee roster below is kept as reference material only — its
+exclusions (e.g. no sword-and-shield) are superseded by JT's direction.
+
+---
+
 Committee synthesis of the three independent roster drafts (A: melee angle,
 B: spacing angle, C: simplicity angle), checked against the locked combat
 direction in `docs/combat-notes.md`. **Proposals only — JT decides.**

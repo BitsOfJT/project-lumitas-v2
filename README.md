@@ -105,8 +105,11 @@ production-side only.
 - **Emanation law:** abilities stream out of the player's body — hands,
   forearms, core. No mechs, no constructs you climb inside, nothing held
   or separate.
-- **Style finalists** (lock still open): game cel, ink-cel hybrid, ink
-  graphic novel, manga. Watercolor cel was cut Dec 15, 2026.
+- **Style (JT, Dec 15, 2026 evening): Neon's Split Hybrid is the
+  working standard "for now"** (provisional) — fighters/Mist ink ~50/50
+  ink/cel, Light VFX pure luminous Prism Cel, floors/architecture
+  25/75 cel-forward. Pure game cel is kept as the backup set; ink
+  graphic novel, manga, and watercolor are out as base styles.
 
 ## Engine — Phase 0 bake-off in progress
 
